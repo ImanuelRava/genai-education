@@ -176,6 +176,31 @@ function normalizeGeminiModel(model?: string): string {
   return model;
 }
 
+function formatGeminiError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  try {
+    const parsed = JSON.parse(raw) as { error?: { message?: string; code?: number; status?: string } };
+    if (parsed?.error?.message) {
+      return parsed.error.message;
+    }
+  } catch {
+    // Not raw JSON
+  }
+  return raw;
+}
+
+function isTransientGeminiError(err: unknown): boolean {
+  const text = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  return (
+    text.includes('503') ||
+    text.includes('429') ||
+    text.includes('unavailable') ||
+    text.includes('high demand') ||
+    text.includes('resource_exhausted') ||
+    text.includes('overloaded')
+  );
+}
+
 export async function callGemini(params: {
   apiKey?: string;
   model?: string;
@@ -199,7 +224,7 @@ export async function callGemini(params: {
     },
   });
 
-  const model = normalizeGeminiModel(params.model);
+  const primaryModel = normalizeGeminiModel(params.model);
   let systemInstruction = params.systemPrompt || '';
   const historyParts: string[] = [];
 
@@ -223,19 +248,39 @@ export async function callGemini(params: {
       ? historyParts[0].replace(/^User:\s*/, '')
       : historyParts.join('\n\n');
 
-  const response = await ai.models.generateContent({
-    model,
-    contents,
-    config: {
-      ...(systemInstruction ? { systemInstruction } : {}),
-      ...(params.jsonMode ? { responseMimeType: 'application/json' } : {}),
-    },
-  });
+  const config = {
+    ...(systemInstruction ? { systemInstruction } : {}),
+    ...(params.jsonMode ? { responseMimeType: 'application/json' } : {}),
+  };
 
-  if (!response.text) {
-    throw new Error('No text returned from Gemini model');
+  const modelsToTry =
+    primaryModel === 'gemini-3.5-flash-lite'
+      ? [primaryModel]
+      : [primaryModel, primaryModel, 'gemini-3.5-flash-lite'];
+
+  let lastError: unknown = null;
+  for (let i = 0; i < modelsToTry.length; i++) {
+    const model = modelsToTry[i];
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config,
+      });
+      if (response.text) {
+        return response.text;
+      }
+      lastError = new Error('No text returned from Gemini model');
+    } catch (err) {
+      lastError = err;
+      if (!isTransientGeminiError(err) || i === modelsToTry.length - 1) {
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 500));
+    }
   }
-  return response.text;
+
+  throw new Error(formatGeminiError(lastError));
 }
 
 async function callOpenAICompatible(params: {
