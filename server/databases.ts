@@ -394,14 +394,23 @@ class RedCrossDatabase {
 
   searchLigands(query: string, limit = 10, ligandClass?: string) {
     const q = query.toLowerCase();
+    const exact = this.ligands.filter((l) => {
+      if (ligandClass && l.ligandClass.toLowerCase() !== ligandClass.toLowerCase()) return false;
+      return (
+        l.name.toLowerCase().includes(q) ||
+        l.abbreviation.toLowerCase().includes(q) ||
+        l.ligandClass.toLowerCase().includes(q)
+      );
+    });
+    if (exact.length > 0) return exact.slice(0, limit);
+
+    const tokens = q.split(/\s+/).filter((t) => t.length > 2);
+    if (tokens.length === 0) return [];
     return this.ligands
       .filter((l) => {
         if (ligandClass && l.ligandClass.toLowerCase() !== ligandClass.toLowerCase()) return false;
-        return (
-          l.name.toLowerCase().includes(q) ||
-          l.abbreviation.toLowerCase().includes(q) ||
-          l.ligandClass.toLowerCase().includes(q)
-        );
+        const hay = `${l.name} ${l.abbreviation} ${l.ligandClass}`.toLowerCase();
+        return tokens.some((t) => hay.includes(t));
       })
       .slice(0, limit);
   }
@@ -541,7 +550,7 @@ export function retrieveNicobotRagContext(query: string) {
 export function retrieveRedcrossRagContext(query: string) {
   ensureLoaded();
   const mentionedClasses = classifyLigandText(query);
-  const ligands = nicobotDb.loaded
+  const ligands = redcrossDb.loaded
     ? redcrossDb.searchLigands(query, 6, mentionedClasses[0])
     : [];
   const reactions = redcrossDb.searchReactions(query, 6, mentionedClasses[0]);

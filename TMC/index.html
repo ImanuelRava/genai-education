@@ -481,10 +481,18 @@
             } catch (e) { /* ignore */ }
         })();
 
+        let serverLlmStatus = { has_backend_key: false, default_provider: null, providers: [] };
+
         function loadSettings() {
-            const settings = JSON.parse(localStorage.getItem('nicobotSettings') || '{}');
+            const raw = localStorage.getItem('nicobotSettings');
+            const settings = raw ? JSON.parse(raw) : {};
             // Provider and model are safe to persist; API key is NEVER stored
-            return { provider: settings.provider || 'deepseek', apiKey: '', model: settings.model || '' };
+            const fallbackProvider = serverLlmStatus.default_provider || 'gemini';
+            return {
+                provider: settings.provider || fallbackProvider,
+                apiKey: '',
+                model: settings.model || ''
+            };
         }
 
         function saveSettings(settings) {
@@ -522,6 +530,11 @@
         const modelSelect = document.getElementById('modelSelect');
         const apiKeyHint = document.getElementById('apiKeyHint');
 
+        function hasServerKeyFor(provider) {
+            return Array.isArray(serverLlmStatus.providers) &&
+                serverLlmStatus.providers.some(p => p.provider === provider);
+        }
+
         function selectProviderCard(provider) {
             document.querySelectorAll('.provider-card').forEach(card => {
                 card.classList.remove('selected');
@@ -533,7 +546,9 @@
             updateModelOptions();
             updateApiKeyVisibility(provider);
             const config = PROVIDER_CONFIG[provider];
-            if (config && config.requiresKey) {
+            if (hasServerKeyFor(provider)) {
+                apiKeyHint.innerHTML = `<span style="color: #10b981;">Configured on server — API key optional unless overriding.</span> <a href="${config.url}" target="_blank">Get your own key</a>`;
+            } else if (config && config.requiresKey) {
                 apiKeyHint.innerHTML = `<a href="${config.url}" target="_blank">Get your ${config.name} API key</a>`;
             } else if (provider === 'ollama') {
                 apiKeyHint.innerHTML = `<span style="color: #10b981;">No API key needed - Ollama runs locally!</span>`;
@@ -570,10 +585,21 @@
         }
 
         async function updateApiStatus() {
-            const settings = loadSettings();
             const apiStatus = document.getElementById('apiStatus');
             const apiStatusText = document.getElementById('apiStatusText');
             const apiKey = document.getElementById('apiKeyInput').value.trim();
+
+            try {
+                const response = await fetch('/api/llm/status', { credentials: 'same-origin' });
+                if (response.ok) {
+                    const data = await response.json();
+                    serverLlmStatus = data;
+                }
+            } catch (e) {
+                console.log('Could not check backend LLM status:', e);
+            }
+
+            const settings = loadSettings();
 
             if (apiKey) {
                 apiStatus.classList.remove('disconnected');
@@ -591,21 +617,13 @@
                 return;
             }
 
-            try {
-                const response = await fetch('/api/llm/status');
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.has_backend_key) {
-                        apiStatus.classList.remove('disconnected');
-                        apiStatus.classList.add('connected');
-                        const providerName = PROVIDER_CONFIG[data.default_provider]?.name || data.default_provider;
-                        apiStatusText.innerHTML = `Connected to <strong>${providerName}</strong> (Server)`;
-                        settingsBtn.classList.add('configured');
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.log('Could not check backend LLM status:', e);
+            if (serverLlmStatus.has_backend_key && serverLlmStatus.default_provider) {
+                apiStatus.classList.remove('disconnected');
+                apiStatus.classList.add('connected');
+                const providerName = PROVIDER_CONFIG[serverLlmStatus.default_provider]?.name || serverLlmStatus.default_provider;
+                apiStatusText.innerHTML = `Connected to <strong>${providerName}</strong> (Server)`;
+                settingsBtn.classList.add('configured');
+                return;
             }
 
             apiStatus.classList.remove('connected');
@@ -642,6 +660,18 @@
         const chatInput = document.getElementById('chatInput');
         const sendBtn = document.getElementById('sendBtn');
         const chatMessages = document.getElementById('chatMessages');
+        const conversationHistory = [];
+
+        function formatMessageHtml(text) {
+            const escaped = String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            return escaped
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
+                .replace(/\n/g, '<br>');
+        }
 
         function addMessage(content, isUser = false) {
             const messageDiv = document.createElement('div');
@@ -650,7 +680,7 @@
                 <div class="message-avatar">${isUser ? 'You' : 'Ni'}</div>
                 <div class="message-body">
                     <div class="message-sender">${isUser ? 'You' : 'NiCOBot'}</div>
-                    <div class="message-text">${content}</div>
+                    <div class="message-text">${formatMessageHtml(content)}</div>
                 </div>
             `;
             chatMessages.appendChild(messageDiv);
@@ -691,26 +721,39 @@
             try {
                 const response = await fetch('/api/nicobot/chat', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         message: message,
                         provider: settings.provider || undefined,
                         api_key: apiKey || undefined,
-                        model: settings.model || undefined
+                        model: settings.model || undefined,
+                        history: conversationHistory.slice(-10)
                     })
                 });
 
                 removeTypingIndicator();
-                const data = await response.json();
+                const rawText = await response.text();
+                let data = null;
+                try {
+                    data = JSON.parse(rawText);
+                } catch {
+                    data = null;
+                }
 
-                if (data.success) {
+                if (response.ok && data && data.success) {
+                    conversationHistory.push({ role: 'user', content: message });
+                    conversationHistory.push({ role: 'assistant', content: data.response });
                     addMessage(data.response, false);
                 } else {
-                    addMessage(`Error: ${data.error || 'Failed to get response'}`, false);
+                    const errMsg = (data && data.error)
+                        ? data.error
+                        : `Server returned HTTP ${response.status}.`;
+                    addMessage(`Error: ${errMsg}`, false);
                 }
             } catch (error) {
                 removeTypingIndicator();
-                addMessage('Connection failed. Is the server running?', false);
+                addMessage('Network error communicating with the server. Please try again.', false);
             }
         }
 
