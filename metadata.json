@@ -1,0 +1,6 @@
+{
+  "name": "GenAI Research Platform",
+  "description": "Interactive research and education platform for transition-metal catalysis, reductive coupling, AI/ML visualization, citation networks, and virology.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

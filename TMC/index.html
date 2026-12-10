@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TMC | GenAI Research</title>
+    <link rel="stylesheet" href="css/shared.css">
+    <style>
+        .content-panel {
+            padding: 24px;
+        }
+        .content-header {
+            margin: -24px -24px 24px -24px;
+            padding: 32px 24px;
+        }
+        .content-panel > h2,
+        .content-panel > h3 {
+            padding: 0;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+        .content-panel > p,
+        .content-panel > ul,
+        .content-panel > ol {
+            padding: 0;
+        }
+        .content-panel > ul,
+        .content-panel > ol {
+            padding-left: 24px;
+        }
+        .content-panel > .highlight-box,
+        .content-panel > .info-box,
+        .content-panel > .warning-box,
+        .content-panel > .module-cards,
+        .content-panel > .steps-container,
+        .content-panel > .reaction-scheme,
+        .content-panel > .diagram-container,
+        .content-panel > .cards-grid,
+        .content-panel > .data-table,
+        .content-panel > .formula-box,
+        .content-panel > .network-diagram,
+        .content-panel > .stats-grid,
+        .content-panel > .btn-group {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .btn-group {
+            padding: 24px 0 0 0;
+        }
+    </style>
+    <link rel="stylesheet" href="../css/header.css">
+</head>
+<body class="theme-purple">
+
+    <header>
+        <div class="header-inner">
+            <a href="../index.html" class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="28" stroke="#8b5cf6" stroke-width="3" fill="none"/>
+                        <circle cx="32" cy="15" r="6" fill="#3b82f6"/>
+                        <circle cx="49" cy="32" r="6" fill="#10b981"/>
+                        <circle cx="32" cy="49" r="6" fill="#f59e0b"/>
+                        <circle cx="15" cy="32" r="6" fill="#ef4444"/>
+                        <circle cx="32" cy="32" r="7" fill="#8b5cf6"/>
+                        <path d="M32 21 L32 25 M41 32 L37 32 M32 43 L32 39 M23 32 L27 32" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M28 28 L25 25 M36 28 L39 25 M36 36 L39 39 M28 36 L25 39" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">GenAI Research</span>
+                    <span class="logo-subtitle">Innovate & Discover</span>
+                </div>
+            </a>
+
+            <nav>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../AI/" >Artificial Intelligence</a></li>
+                    <li><a href="../TMC/" class="active-tmc">Transition Metal Catalysis</a></li>
+                    <li><a href="../reductive-coupling/" >Reductive Coupling</a></li>
+                    <li><a href="../virus/" >Virology</a></li>
+                    <li><a href="../technical-modules/">Technical Modules</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Transition Metal Catalysis</span>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item active" data-panel="welcome">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9,22 9,12 15,12 15,22"/>
+                    </svg>
+                    <span class="sidebar-item-text">Overview</span>
+                </li>
+                <li class="sidebar-item" data-panel="introduction">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                    </svg>
+                    <span class="sidebar-item-text">Introduction</span>
+                </li>
+                <li class="sidebar-item" data-panel="nicobot-live">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 3h6v6l4 7.5a2 2 0 0 1-1.75 2.98H6.75A2 2 0 0 1 5 16.5L9 9V3z"/>
+                        <line x1="9" y1="3" x2="15" y2="3"/>
+                    </svg>
+                    <span class="sidebar-item-text">NiCOBot</span>
+                </li>
+                <li class="sidebar-item" data-panel="quiz">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <span class="sidebar-item-text">Chemistry Quiz</span>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="content-area">
+            <div id="welcome" class="content-panel active">
+                <div class="welcome-panel">
+                    <div class="welcome-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M12 2v4"/>
+                            <path d="M12 18v4"/>
+                            <path d="m4.93 4.93 2.83 2.83"/>
+                            <path d="m16.24 16.24 2.83 2.83"/>
+                            <path d="M2 12h4"/>
+                            <path d="M18 12h4"/>
+                            <path d="m4.93 19.07 2.83-2.83"/>
+                            <path d="m16.24 7.76 2.83-2.83"/>
+                        </svg>
+                    </div>
+                    <h2>Welcome to Transition Metal Catalysis</h2>
+                    <p>An integrated research platform for nickel-catalyzed C-O bond activation, combining theory, data science, AI prediction, and interactive learning tools.</p>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Select a module from the sidebar to begin exploring.</p>
+                </div>
+            </div>
+
+            <div id="introduction" class="content-panel">
+                <div class="content-header">
+                    <h2>Introduction</h2>
+                    <p>Explore the fundamental mechanistic principles of Ni-catalyzed activation of strong C-O bonds.</p>
+                </div>
+                <div class="content-body">
+                    <p>Nickel-catalyzed C-O bond activation represents a transformative approach in synthetic chemistry, enabling the conversion of abundant and renewable oxygenated feedstocks into valuable chemical products. This research area bridges fundamental organometallic chemistry with practical applications in sustainable synthesis.</p>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">4</div>
+                            <div class="stat-label">Lectures</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Hours</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">6</div>
+                            <div class="stat-label">Topics</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">Beginner</div>
+                            <div class="stat-label">Level</div>
+                        </div>
+                    </div>
+
+                    <h3>Key Concepts</h3>
+                    <ul>
+                        <li>Oxidative addition of C-O bonds to nickel centers</li>
+                        <li>Transmetalation and reductive elimination pathways</li>
+                        <li>Ligand effects on reactivity and selectivity</li>
+                        <li>Mechanistic studies using spectroscopic and computational methods</li>
+                    </ul>
+
+                    <div class="highlight-box">
+                        <h4>Learning Objectives</h4>
+                        <p style="margin-bottom: 0;">Understand the fundamental principles governing nickel-catalyzed reactions and develop intuition for predicting reaction outcomes based on substrate structure and reaction conditions.</p>
+                    </div>
+
+                    <a href="introduction.html" class="btn btn-primary">View Full Introduction</a>
+                </div>
+            </div>
+
+            <div id="nicobot-live" class="content-panel" style="position: relative;">
+                <button class="settings-btn" id="settingsBtn" title="AI Settings">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </button>
+                <div class="content-header">
+                    <h2>NiCOBot</h2>
+                    <p>Your AI assistant for Nickel-catalyzed cross-coupling reactions and C-O bond activation.</p>
+                </div>
+                <div class="content-body">
+                    <div class="api-status disconnected" id="apiStatus" style="cursor: pointer;" onclick="document.getElementById('settingsBtn').click();">
+                        <div class="api-status-dot"></div>
+                        <span id="apiStatusText">Offline mode - <strong>Click here to configure AI</strong></span>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="askQuestion('What is nickel catalysis?')">Ni Catalysis</button>
+                        <button class="quick-btn" onclick="askQuestion('Explain C-O bond activation')">C-O Activation</button>
+                        <button class="quick-btn" onclick="askQuestion('What are the advantages of Ni over Pd?')">Ni vs Pd</button>
+                        <button class="quick-btn" onclick="askQuestion('Explain Suzuki coupling with nickel')">Suzuki Coupling</button>
+                        <button class="quick-btn" onclick="askQuestion('What electrophiles work with nickel?')">Electrophiles</button>
+                    </div>
+
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-message bot">
+                                <div class="message-avatar">Ni</div>
+                                <div class="message-body">
+                                    <div class="message-sender">NiCOBot</div>
+                                    <div class="message-text">
+                                        Hello! I'm NiCOBot, your specialized assistant for Nickel-catalyzed cross-coupling reactions and C-O bond activation chemistry. I can help you with reaction design, mechanism explanations, and practical optimization tips. Click a quick question above or type your own question below!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-input-area">
+                            <textarea class="chat-input" id="chatInput" placeholder="Ask about nickel catalysis, C-O activation, cross-coupling..." rows="1"></textarea>
+                            <button class="send-btn" id="sendBtn">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quiz" class="content-panel">
+                <div class="content-header">
+                    <h2>Chemistry Quiz</h2>
+                    <p>Challenge yourself with interactive questions designed to bridge theory and computational practice.</p>
+                </div>
+                <div class="content-body">
+                    <p>Test your understanding of nickel catalysis concepts through our interactive quiz system. Questions range from fundamental mechanistic principles to advanced applications of AI in chemistry.</p>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">50+</div>
+                            <div class="stat-label">Questions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">5</div>
+                            <div class="stat-label">Categories</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Levels</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">Adaptive</div>
+                            <div class="stat-label">Learning</div>
+                        </div>
+                    </div>
+
+                    <h3>Quiz Categories</h3>
+                    <ul>
+                        <li>Mechanism and reactivity fundamentals</li>
+                        <li>Ligand design principles</li>
+                        <li>Data science in chemistry</li>
+                        <li>AI and machine learning basics</li>
+                        <li>Integrated problem-solving challenges</li>
+                    </ul>
+
+                    <div class="highlight-box green">
+                        <h4>Track Your Progress</h4>
+                        <p style="margin-bottom: 0;">Complete quizzes to earn badges and track your mastery of nickel catalysis concepts.</p>
+                    </div>
+
+                    <a href="quiz.html" class="btn btn-primary">Start Quiz</a>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div class="settings-overlay" id="settingsOverlay">
+        <div class="settings-modal" style="max-width: 500px;">
+            <div class="settings-header">
+                <h3>NiCOBot AI Settings</h3>
+                <button class="settings-close" id="settingsClose">&times;</button>
+            </div>
+            <div class="settings-body">
+                <div class="settings-group">
+                    <label class="settings-label">Select LLM Provider</label>
+                    <div class="provider-cards" id="providerCards">
+                        <div class="provider-card" data-provider="deepseek">
+                            <div class="provider-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+                                    <path d="M12 6v6l4 2"/>
+                                </svg>
+                            </div>
+                            <div class="provider-info">
+                                <div class="provider-name">DeepSeek</div>
+                                <div class="provider-desc">Fast & affordable AI</div>
+                            </div>
+                            <div class="provider-badge">Popular</div>
+                        </div>
+                        <div class="provider-card" data-provider="groq">
+                            <div class="provider-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                                </svg>
+                            </div>
+                            <div class="provider-info">
+                                <div class="provider-name">Groq</div>
+                                <div class="provider-desc">FREE - Ultra fast</div>
+                            </div>
+                            <div class="provider-badge free">FREE</div>
+                        </div>
+                        <div class="provider-card" data-provider="gemini">
+                            <div class="provider-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <div class="provider-info">
+                                <div class="provider-name">Google Gemini</div>
+                                <div class="provider-desc">FREE - Powerful</div>
+                            </div>
+                            <div class="provider-badge free">FREE</div>
+                        </div>
+                        <div class="provider-card" data-provider="openai">
+                            <div class="provider-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <circle cx="12" cy="12" r="4"/>
+                                </svg>
+                            </div>
+                            <div class="provider-info">
+                                <div class="provider-name">OpenAI</div>
+                                <div class="provider-desc">GPT-4 models</div>
+                            </div>
+                        </div>
+                        <div class="provider-card" data-provider="openrouter">
+                            <div class="provider-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="2" y1="12" x2="22" y2="12"/>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                </svg>
+                            </div>
+                            <div class="provider-info">
+                                <div class="provider-name">OpenRouter</div>
+                                <div class="provider-desc">Multi-model access</div>
+                            </div>
+                        </div>
+                        <div class="provider-card" data-provider="ollama">
+                            <div class="provider-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                    <polyline points="9 22 9 12 15 12 15 22"/>
+                                </svg>
+                            </div>
+                            <div class="provider-info">
+                                <div class="provider-name">Ollama</div>
+                                <div class="provider-desc">Local - No API key</div>
+                            </div>
+                            <div class="provider-badge local">LOCAL</div>
+                        </div>
+                    </div>
+                    <select class="settings-select" id="providerSelect" style="display: none;">
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="groq">Groq (FREE)</option>
+                        <option value="gemini">Google Gemini (FREE)</option>
+                        <option value="openai">OpenAI</option>
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="ollama">Ollama (Local)</option>
+                    </select>
+                </div>
+
+                <div class="settings-group" id="apiKeyGroup">
+                    <label class="settings-label">API Key <span style="color: #ef4444;">*</span></label>
+                    <input type="password" class="settings-input" id="apiKeyInput" placeholder="Enter your API key...">
+                    <div class="settings-hint" id="apiKeyHint">
+                        <a href="https://platform.deepseek.com" target="_blank">Get your DeepSeek API key</a>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <label class="settings-label">Model (Optional)</label>
+                    <select class="settings-select" id="modelSelect">
+                        <option value="">Default for provider</option>
+                    </select>
+                    <div class="settings-hint">Leave as default for best results</div>
+                </div>
+            </div>
+            <div class="settings-footer">
+                <button class="btn btn-outline" id="settingsCancel">Cancel</button>
+                <button class="btn btn-primary" id="settingsSave">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Powered by TMC AI Engine | AI in Chemistry Initiative</p>
+    </footer>
+
+    <script>
+        const PROVIDER_CONFIG = {
+            deepseek: {
+                name: 'DeepSeek',
+                url: 'https://platform.deepseek.com',
+                requiresKey: true,
+                models: [
+                    { value: 'deepseek-chat', label: 'DeepSeek Chat (Recommended)' },
+                    { value: 'deepseek-reasoner', label: 'DeepSeek Reasoner' }
+                ]
+            },
+            groq: {
+                name: 'Groq',
+                url: 'https://console.groq.com',
+                requiresKey: true,
+                models: [
+                    { value: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B (Recommended)' },
+                    { value: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B (Fast)' }
+                ]
+            },
+            gemini: {
+                name: 'Google Gemini',
+                url: 'https://ai.google.dev',
+                requiresKey: true,
+                models: [
+                    { value: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (Recommended)' },
+                    { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite' }
+                ]
+            },
+            openai: {
+                name: 'OpenAI',
+                url: 'https://platform.openai.com/api-keys',
+                requiresKey: true,
+                models: [
+                    { value: 'gpt-4o-mini', label: 'GPT-4o Mini (Recommended)' },
+                    { value: 'gpt-4o', label: 'GPT-4o' }
+                ]
+            },
+            openrouter: {
+                name: 'OpenRouter',
+                url: 'https://openrouter.ai/keys',
+                requiresKey: true,
+                models: [
+                    { value: 'meta-llama/llama-3-8b-instruct:free', label: 'Llama 3 8B (FREE)' },
+                    { value: 'deepseek/deepseek-chat', label: 'DeepSeek Chat' }
+                ]
+            },
+            ollama: {
+                name: 'Ollama',
+                url: 'https://ollama.ai',
+                requiresKey: false,
+                models: [
+                    { value: 'llama3', label: 'Llama 3' },
+                    { value: 'mistral', label: 'Mistral' },
+                    { value: 'deepseek-coder', label: 'DeepSeek Coder' }
+                ]
+            }
+        };
+
+        // Migration: remove any previously stored API keys from localStorage
+        (function migrateSettings() {
+            try {
+                const old = JSON.parse(localStorage.getItem('nicobotSettings') || '{}');
+                if (old.apiKey) {
+                    delete old.apiKey;
+                    localStorage.setItem('nicobotSettings', JSON.stringify(old));
+                }
+            } catch (e) { /* ignore */ }
+        })();
+
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('nicobotSettings') || '{}');
+            // Provider and model are safe to persist; API key is NEVER stored
+            return { provider: settings.provider || 'deepseek', apiKey: '', model: settings.model || '' };
+        }
+
+        function saveSettings(settings) {
+            // Save only provider & model preferences — NEVER store the API key
+            const safe = { provider: settings.provider, model: settings.model };
+            localStorage.setItem('nicobotSettings', JSON.stringify(safe));
+        }
+
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const panels = document.querySelectorAll('.content-panel');
+
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const panelId = item.dataset.panel;
+                sidebarItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                panels.forEach(panel => {
+                    panel.classList.remove('active');
+                    if (panel.id === panelId) {
+                        panel.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        const settingsClose = document.getElementById('settingsClose');
+        const settingsCancel = document.getElementById('settingsCancel');
+        const settingsSave = document.getElementById('settingsSave');
+        const providerSelect = document.getElementById('providerSelect');
+        const providerCards = document.getElementById('providerCards');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const apiKeyGroup = document.getElementById('apiKeyGroup');
+        const modelSelect = document.getElementById('modelSelect');
+        const apiKeyHint = document.getElementById('apiKeyHint');
+
+        function selectProviderCard(provider) {
+            document.querySelectorAll('.provider-card').forEach(card => {
+                card.classList.remove('selected');
+                if (card.dataset.provider === provider) {
+                    card.classList.add('selected');
+                }
+            });
+            providerSelect.value = provider;
+            updateModelOptions();
+            updateApiKeyVisibility(provider);
+            const config = PROVIDER_CONFIG[provider];
+            if (config && config.requiresKey) {
+                apiKeyHint.innerHTML = `<a href="${config.url}" target="_blank">Get your ${config.name} API key</a>`;
+            } else if (provider === 'ollama') {
+                apiKeyHint.innerHTML = `<span style="color: #10b981;">No API key needed - Ollama runs locally!</span>`;
+            }
+        }
+
+        function updateApiKeyVisibility(provider) {
+            const config = PROVIDER_CONFIG[provider];
+            if (config && !config.requiresKey) {
+                apiKeyGroup.style.display = 'none';
+            } else {
+                apiKeyGroup.style.display = 'block';
+            }
+        }
+
+        document.querySelectorAll('.provider-card').forEach(card => {
+            card.addEventListener('click', () => {
+                selectProviderCard(card.dataset.provider);
+            });
+        });
+
+        function updateModelOptions() {
+            const provider = providerSelect.value;
+            const config = PROVIDER_CONFIG[provider];
+            modelSelect.innerHTML = '<option value="">Default for provider</option>';
+            if (config && config.models) {
+                config.models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.value;
+                    option.textContent = model.label;
+                    modelSelect.appendChild(option);
+                });
+            }
+        }
+
+        async function updateApiStatus() {
+            const settings = loadSettings();
+            const apiStatus = document.getElementById('apiStatus');
+            const apiStatusText = document.getElementById('apiStatusText');
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+
+            if (apiKey) {
+                apiStatus.classList.remove('disconnected');
+                apiStatus.classList.add('connected');
+                apiStatusText.innerHTML = `Connected to <strong>${PROVIDER_CONFIG[settings.provider]?.name || settings.provider}</strong>`;
+                settingsBtn.classList.add('configured');
+                return;
+            }
+
+            if (settings.provider === 'ollama') {
+                apiStatus.classList.remove('disconnected');
+                apiStatus.classList.add('connected');
+                apiStatusText.innerHTML = `Connected to <strong>Ollama (Local)</strong>`;
+                settingsBtn.classList.add('configured');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/llm/status');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.has_backend_key) {
+                        apiStatus.classList.remove('disconnected');
+                        apiStatus.classList.add('connected');
+                        const providerName = PROVIDER_CONFIG[data.default_provider]?.name || data.default_provider;
+                        apiStatusText.innerHTML = `Connected to <strong>${providerName}</strong> (Server)`;
+                        settingsBtn.classList.add('configured');
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.log('Could not check backend LLM status:', e);
+            }
+
+            apiStatus.classList.remove('connected');
+            apiStatus.classList.add('disconnected');
+            apiStatusText.innerHTML = 'Offline mode - <strong>Click here to configure AI</strong>';
+            settingsBtn.classList.remove('configured');
+        }
+
+        settingsBtn.addEventListener('click', () => {
+            const settings = loadSettings();
+            selectProviderCard(settings.provider);
+            apiKeyInput.value = '';  // API key is never pre-filled from storage
+            modelSelect.value = settings.model;
+            settingsOverlay.classList.add('active');
+        });
+
+        settingsClose.addEventListener('click', () => settingsOverlay.classList.remove('active'));
+        settingsCancel.addEventListener('click', () => settingsOverlay.classList.remove('active'));
+
+        settingsSave.addEventListener('click', () => {
+            saveSettings({
+                provider: providerSelect.value,
+                apiKey: apiKeyInput.value,
+                model: modelSelect.value
+            });
+            settingsOverlay.classList.remove('active');
+            updateApiStatus();
+        });
+
+        settingsOverlay.addEventListener('click', (e) => {
+            if (e.target === settingsOverlay) settingsOverlay.classList.remove('active');
+        });
+
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${isUser ? 'user' : 'bot'}`;
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${isUser ? 'You' : 'Ni'}</div>
+                <div class="message-body">
+                    <div class="message-sender">${isUser ? 'You' : 'NiCOBot'}</div>
+                    <div class="message-text">${content}</div>
+                </div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'chat-message bot';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">Ni</div>
+                <div class="message-body">
+                    <div class="message-sender">NiCOBot</div>
+                    <div class="message-text typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        async function sendMessage(message) {
+            const settings = loadSettings();
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+
+            addMessage(message, true);
+            addTypingIndicator();
+
+            try {
+                const response = await fetch('/api/nicobot/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        provider: settings.provider || undefined,
+                        api_key: apiKey || undefined,
+                        model: settings.model || undefined
+                    })
+                });
+
+                removeTypingIndicator();
+                const data = await response.json();
+
+                if (data.success) {
+                    addMessage(data.response, false);
+                } else {
+                    addMessage(`Error: ${data.error || 'Failed to get response'}`, false);
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage('Connection failed. Is the server running?', false);
+            }
+        }
+
+        function askQuestion(q) {
+            chatInput.value = q;
+            sendMessage(q);
+        }
+
+        sendBtn.addEventListener('click', () => {
+            const message = chatInput.value.trim();
+            if (message) {
+                sendMessage(message);
+                chatInput.value = '';
+            }
+        });
+
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendBtn.click();
+            }
+        });
+
+        updateApiStatus();
+        updateModelOptions();
+    </script>
+</body>
+</html>

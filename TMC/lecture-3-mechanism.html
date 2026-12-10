@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture 3: The Catalytic Cycle | TMC - GenAI Research</title>
+    <link rel="stylesheet" href="css/shared.css">
+    <style>
+        
+        .content-panel {
+            padding: 24px;
+        }
+        .content-header {
+            margin: -24px -24px 24px -24px;
+            padding: 32px 24px;
+        }
+        .content-panel > h2,
+        .content-panel > h3 {
+            padding: 0;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+        .content-panel > p,
+        .content-panel > ul,
+        .content-panel > ol {
+            padding: 0;
+        }
+        .content-panel > ul,
+        .content-panel > ol {
+            padding-left: 24px;
+        }
+        .content-panel > .highlight-box,
+        .content-panel > .info-box,
+        .content-panel > .warning-box,
+        .content-panel > .module-cards,
+        .content-panel > .steps-container,
+        .content-panel > .reaction-scheme,
+        .content-panel > .diagram-container,
+        .content-panel > .cards-grid,
+        .content-panel > .data-table,
+        .content-panel > .formula-box,
+        .content-panel > .network-diagram,
+        .content-panel > .stats-grid,
+        .content-panel > .btn-group {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .btn-group {
+            padding: 24px 0 0 0;
+        }
+
+        
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 28px 0;
+        }
+
+        .step-card {
+            background: var(--bg-gray);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .step-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .step-card.active {
+            border-color: var(--section-primary);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        .step-card.step-1 { border-top: 4px solid var(--ai-primary); }
+        .step-card.step-1.active { border-color: var(--ai-primary); box-shadow: 0 0 20px rgba(59, 130, 246, 0.2); }
+        .step-card.step-2 { border-top: 4px solid var(--tmc-primary); }
+        .step-card.step-2.active { border-color: var(--tmc-primary); box-shadow: 0 0 20px rgba(124, 58, 237, 0.2); }
+        .step-card.step-3 { border-top: 4px solid var(--rc-primary); }
+        .step-card.step-3.active { border-color: var(--rc-primary); box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
+
+        .step-number {
+            font-size: 2rem;
+            font-weight: 700;
+            opacity: 0.3;
+            margin-bottom: 10px;
+        }
+
+        .step-card.step-1 .step-number { color: var(--ai-primary); }
+        .step-card.step-2 .step-number { color: var(--tmc-primary); }
+        .step-card.step-3 .step-number { color: var(--rc-primary); }
+
+        .step-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .step-ox {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .step-detail {
+            display: none;
+            margin-top: 32px;
+            padding: 28px;
+            background: var(--bg-gray);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .step-detail.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .reaction-scheme {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 24px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            margin: 24px 0;
+        }
+
+        .chem-box {
+            padding: 12px 18px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-align: center;
+            min-width: 75px;
+        }
+
+        .chem-box.substrate { background: var(--ai-light); border: 1px solid var(--ai-primary); color: var(--ai-primary); }
+        .chem-box.catalyst { background: var(--tmc-light); border: 1px solid var(--tmc-primary); color: var(--tmc-primary); }
+        .chem-box.intermediate { background: #fef3c7; border: 1px solid var(--warning); color: #b45309; }
+        .chem-box.product { background: var(--rc-light); border: 1px solid var(--rc-primary); color: var(--rc-primary); }
+        .chem-box.byproduct { background: var(--bg-gray); border: 1px solid var(--border-color); color: var(--text-muted); }
+
+        .arrow-symbol {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+        }
+
+        .warning-box {
+            background: var(--virus-light);
+            border-left: 4px solid var(--virus-primary);
+            border-radius: 0 var(--radius) var(--radius) 0;
+            padding: 20px;
+            margin: 24px 0;
+        }
+
+        .warning-box h4 {
+            color: var(--virus-primary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .warning-box p {
+            margin-bottom: 0;
+            font-size: 0.92rem;
+            color: #991b1b;
+            line-height: 1.6;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 28px 0;
+        }
+
+        .comparison-card {
+            background: var(--bg-gray);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .comparison-card h4 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comparison-card p {
+            font-size: 0.9rem;
+            line-height: 1.65;
+            margin-bottom: 0;
+        }
+
+        .comparison-card.pd h4 { color: var(--ai-primary); }
+        .comparison-card.ni h4 { color: var(--rc-primary); }
+
+        @media (max-width: 900px) {
+            .steps-grid { grid-template-columns: 1fr; }
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="../css/header.css">
+</head>
+<body class="theme-purple">
+
+    
+    <header>
+        <div class="header-inner">
+            <a href="../index.html" class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="28" stroke="#8b5cf6" stroke-width="3" fill="none"/>
+                        <circle cx="32" cy="15" r="6" fill="#3b82f6"/>
+                        <circle cx="49" cy="32" r="6" fill="#10b981"/>
+                        <circle cx="32" cy="49" r="6" fill="#f59e0b"/>
+                        <circle cx="15" cy="32" r="6" fill="#ef4444"/>
+                        <circle cx="32" cy="32" r="7" fill="#8b5cf6"/>
+                        <path d="M32 21 L32 25 M41 32 L37 32 M32 43 L32 39 M23 32 L27 32" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M28 28 L25 25 M36 28 L39 25 M36 36 L39 39 M28 36 L25 39" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">GenAI Research</span>
+                    <span class="logo-subtitle">Innovate & Discover</span>
+                </div>
+            </a>
+
+            <nav>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../AI/" >Artificial Intelligence</a></li>
+                    <li><a href="../TMC/" class="active-tmc">Transition Metal Catalysis</a></li>
+                    <li><a href="../reductive-coupling/" >Reductive Coupling</a></li>
+                    <li><a href="../virus/" >Virology</a></li>
+                    <li><a href="../technical-modules/">Technical Modules</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Module</span>
+                <div class="sidebar-subtitle">3. The Catalytic Cycle</div>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item active" data-panel="overview">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                    <span class="sidebar-item-text">Overview</span>
+                </li>
+            </ul>
+            <div class="sidebar-section"><span class="sidebar-section-title">Sections</span></div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item" data-panel="steps">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    <span class="sidebar-item-text">Three Steps</span>
+                </li>
+                <li class="sidebar-item" data-panel="energy">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+                    <span class="sidebar-item-text">Energy Profile</span>
+                </li>
+                <li class="sidebar-item" data-panel="comparison">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span class="sidebar-item-text">Ni vs Pd</span>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="content-area">
+            <div id="overview" class="content-panel active">
+                <div class="content-header">
+                    <h2>The Catalytic Cycle: A Molecular Dance</h2>
+                    <p>The catalytic cycle is the heart of every cross-coupling reaction. It is an elegant sequence of molecular transformations in which the transition metal catalyst undergoes oxidative additions, ligand exchanges, and reductive eliminations — all without being consumed.</p>
+                </div>
+                <h3>What You'll Learn</h3>
+                <ul>
+                    <li>The three fundamental steps: Oxidative Addition, Transmetalation, Reductive Elimination</li>
+                    <li>Detailed mechanisms for each step</li>
+                    <li>Energy profiles and rate-determining steps</li>
+                    <li>Nickel vs. Palladium comparative analysis</li>
+                </ul>
+                <div class="highlight-box purple">
+                    <h4>Why This Matters</h4>
+                    <p>Understanding this cycle is essential for optimizing reaction conditions, selecting appropriate ligands, and troubleshooting failed reactions.</p>
+                </div>
+                <div class="btn-group">
+                    <a href="#" class="btn btn-primary" onclick="showPanel('steps'); return false;">Start Learning →</a>
+                    <a href="quiz.html" class="btn btn-outline">Take Quiz</a>
+                </div>
+            </div>
+
+            <div id="steps" class="content-panel">
+                <div class="content-header">
+                    <h2>The Three Fundamental Steps</h2>
+                    <p>Every cross-coupling catalytic cycle consists of three core steps. The metal acts as a chameleon, changing its oxidation state and coordination geometry to facilitate bond formation.</p>
+                </div>
+
+                <p style="text-align: center; color: var(--text-muted); margin: 16px 0;"><em>Click on each step to explore the detailed mechanism</em></p>
+
+                <div class="steps-grid">
+                    <div class="step-card step-1" onclick="showStep(1)">
+                        <div class="step-number">01</div>
+                        <div class="step-title">Oxidative Addition</div>
+                        <div class="step-ox">M(0) → M(II)</div>
+                    </div>
+                    <div class="step-card step-2" onclick="showStep(2)">
+                        <div class="step-number">02</div>
+                        <div class="step-title">Transmetalation</div>
+                        <div class="step-ox">M(II) → M(II)</div>
+                    </div>
+                    <div class="step-card step-3" onclick="showStep(3)">
+                        <div class="step-number">03</div>
+                        <div class="step-title">Reductive Elimination</div>
+                        <div class="step-ox">M(II) → M(0)</div>
+                    </div>
+                </div>
+
+                
+                <div class="step-detail" id="step-1">
+                    <h3 style="color: var(--ai-primary);">Step 1: Oxidative Addition</h3>
+                    <p>Oxidative addition is the process by which the metal catalyst "inserts" itself into a covalent bond of the substrate. For cross-coupling, this is typically the Carbon-Halogen (C-X) bond of an aryl or alkyl halide.</p>
+                    
+                    <div class="reaction-scheme">
+                        <div class="chem-box catalyst">LnM(0)</div>
+                        <span class="arrow-symbol">+</span>
+                        <div class="chem-box substrate">R-X</div>
+                        <span class="arrow-symbol">→</span>
+                        <div class="chem-box intermediate">LnM(II)(R)(X)</div>
+                    </div>
+                    
+                    <h4>Key Features:</h4>
+                    <ul>
+                        <li><strong>Oxidation State Change:</strong> The metal increases its oxidation state by 2 units (M⁰ → MII)</li>
+                        <li><strong>Electron Count:</strong> The metal gains 2 electrons from the C-X bond</li>
+                        <li><strong>Bond Cleavage:</strong> The C-X bond is broken, with both fragments binding to the metal</li>
+                    </ul>
+                    
+                    <div class="highlight-box">
+                        <h4>Why Nickel Excels Here</h4>
+                        <p>Nickel has a higher oxophilicity than Palladium, meaning it forms stronger bonds with oxygen. This allows Ni to perform oxidative addition into C-O bonds — bonds that are too strong for Pd to cleave.</p>
+                    </div>
+                </div>
+
+                
+                <div class="step-detail" id="step-2">
+                    <h3 style="color: var(--tmc-primary);">Step 2: Transmetalation</h3>
+                    <p>Transmetalation is the exchange of ligands between two metal centers. The organic group from the nucleophilic coupling partner (R'-M') is transferred to the catalyst, while the halide (X) is displaced.</p>
+                    
+                    <div class="reaction-scheme">
+                        <div class="chem-box intermediate">LnM(R)(X)</div>
+                        <span class="arrow-symbol">+</span>
+                        <div class="chem-box substrate">R'-M'</div>
+                        <span class="arrow-symbol">→</span>
+                        <div class="chem-box intermediate">LnM(R)(R')</div>
+                        <span class="arrow-symbol">+</span>
+                        <div class="chem-box byproduct">M'-X</div>
+                    </div>
+                    
+                    <h4>Key Features:</h4>
+                    <ul>
+                        <li><strong>No Oxidation State Change:</strong> The metal oxidation state remains constant</li>
+                        <li><strong>Ligand Exchange:</strong> One ligand (X) is replaced by another (R')</li>
+                        <li><strong>Role of Base:</strong> In Suzuki coupling, a base is required to activate the boron reagent</li>
+                    </ul>
+                    
+                    <div class="highlight-box purple">
+                        <h4>The "Transmetalation Problem" in Nickel</h4>
+                        <p>Transmetalation is often the rate-limiting step in Ni-catalyzed couplings. Nickel complexes tend to be more coordinatively saturated than Pd, making ligand exchange slower.</p>
+                    </div>
+                </div>
+
+                
+                <div class="step-detail" id="step-3">
+                    <h3>Step 3: Reductive Elimination</h3>
+                    <p>Reductive elimination is the final and crucial step where the two organic fragments (R and R') couple together and are released from the metal center, regenerating the active catalyst.</p>
+                    
+                    <div class="reaction-scheme">
+                        <div class="chem-box intermediate">LnM(R)(R')</div>
+                        <span class="arrow-symbol">→</span>
+                        <div class="chem-box product">R-R'</div>
+                        <span class="arrow-symbol">+</span>
+                        <div class="chem-box catalyst">LnM(0)</div>
+                    </div>
+                    
+                    <h4>Key Features:</h4>
+                    <ul>
+                        <li><strong>Reduction:</strong> The metal oxidation state decreases by 2 units (MII → M⁰)</li>
+                        <li><strong>Bond Formation:</strong> A new C-C σ-bond is formed</li>
+                        <li><strong>Catalyst Regeneration:</strong> The active catalyst is ready for a new cycle</li>
+                    </ul>
+                    
+                    <div class="warning-box">
+                        <h4>Side Reaction Alert</h4>
+                        <p>If reductive elimination is slow, competing β-hydride elimination can occur with alkyl groups, producing alkenes instead of the desired coupled product.</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('overview'); return false;">← Back</a>
+                    <a href="#" class="btn btn-primary" onclick="showPanel('energy'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            <div id="energy" class="content-panel">
+                <div class="content-header">
+                    <h2>Energy Profile of the Catalytic Cycle</h2>
+                    <p>The catalytic cycle is not a flat sequence — it has hills and valleys. Each step has an activation barrier that must be overcome, and intermediates occupy local energy minima.</p>
+                </div>
+
+                <div class="highlight-box purple">
+                    <h4>Rate Determining Step (RDS)</h4>
+                    <p>The step with the highest activation barrier governs the overall reaction rate. In Pd-catalyzed Suzuki coupling, oxidative addition is often RDS for electron-rich aryl halides, while transmetalation may be RDS for electron-poor substrates.</p>
+                </div>
+
+                <h3>Factors Affecting Reductive Elimination Rate</h3>
+                <div class="module-cards">
+                    <div class="module-card">
+                        <h4>Oxidation State</h4>
+                        <p>Higher oxidation states (MIV) undergo faster reductive elimination. Ni(IV) eliminates extremely rapidly.</p>
+                    </div>
+                    <div class="module-card">
+                        <h4>Ligand Effects</h4>
+                        <p>Electron-withdrawing ligands accelerate elimination by making the metal more electrophilic.</p>
+                    </div>
+                    <div class="module-card">
+                        <h4>Substrate Sterics</h4>
+                        <p>Bulky organic groups eliminate faster due to steric crowding around the metal center.</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('steps'); return false;">← Back</a>
+                    <a href="#" class="btn btn-primary" onclick="showPanel('comparison'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            <div id="comparison" class="content-panel">
+                <div class="content-header">
+                    <h2>Nickel vs. Palladium: A Comparative Analysis</h2>
+                    <p>While Palladium has been the dominant catalyst for cross-coupling for decades, Nickel has emerged as a powerful alternative with unique capabilities.</p>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Palladium (Pd)</th>
+                            <th>Nickel (Ni)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Oxidation States</strong></td>
+                            <td>0, +2</td>
+                            <td>0, +1, +2, +3, +4</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Oxidative Addition</strong></td>
+                            <td>Good for C-X (Cl, Br, I)</td>
+                            <td>Excellent; can cleave C-O, C-N, C-S</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Transmetalation</strong></td>
+                            <td>Fast with most reagents</td>
+                            <td>Often slower; requires optimization</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Radical Pathways</strong></td>
+                            <td>Rare</td>
+                            <td>Common (SET mechanisms)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cost</strong></td>
+                            <td>Expensive (~$50-100/g)</td>
+                            <td>Cheap (~$0.01/g)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Best Applications</strong></td>
+                            <td>Aryl-aryl, aryl-alkenyl</td>
+                            <td>Alkyl-alkyl, C-O activation, biomass</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box purple">
+                    <h4>When to Choose Nickel</h4>
+                    <p>Use Ni when: (1) activating strong bonds (C-O, C-N, C-F), (2) coupling sp³-hybridized substrates, (3) running reactions at low temperature, (4) cost is a factor, or (5) radical mechanisms are desired for stereoselective control.</p>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('energy'); return false;">← Back</a>
+                    <a href="./" class="btn btn-primary">Complete Module ✓</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer><p>Powered by TMC AI Engine | AI in Chemistry Initiative</p></footer>
+
+    <script>
+        
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const contentPanels = document.querySelectorAll('.content-panel');
+        function showPanel(panelId) {
+            sidebarItems.forEach(i => i.classList.remove('active'));
+            contentPanels.forEach(p => p.classList.remove('active'));
+            document.querySelector(`[data-panel="${panelId}"]`).classList.add('active');
+            document.getElementById(panelId).classList.add('active');
+        }
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => showPanel(item.getAttribute('data-panel')));
+        });
+
+        
+        function showStep(stepNum) {
+            document.querySelectorAll('.step-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.step-detail').forEach(d => d.classList.remove('active'));
+            document.querySelector(`.step-card.step-${stepNum}`).classList.add('active');
+            document.getElementById(`step-${stepNum}`).classList.add('active');
+        }
+    </script>
+</body>
+</html>

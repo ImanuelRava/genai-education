@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture 2: The Role of Metal | TMC - GenAI Research</title>
+    <script src="https://3dmol.org/build/3Dmol-min.js"></script>
+    <link rel="stylesheet" href="css/shared.css">
+    <style>
+        
+        .content-panel {
+            padding: 24px;
+        }
+        .content-header {
+            margin: -24px -24px 24px -24px;
+            padding: 32px 24px;
+        }
+        .content-panel > h2,
+        .content-panel > h3 {
+            padding: 0;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+        .content-panel > p,
+        .content-panel > ul,
+        .content-panel > ol {
+            padding: 0;
+        }
+        .content-panel > ul,
+        .content-panel > ol {
+            padding-left: 24px;
+        }
+        .content-panel > .highlight-box,
+        .content-panel > .info-box,
+        .content-panel > .warning-box,
+        .content-panel > .module-cards,
+        .content-panel > .steps-container,
+        .content-panel > .reaction-scheme,
+        .content-panel > .diagram-container,
+        .content-panel > .cards-grid,
+        .content-panel > .data-table,
+        .content-panel > .formula-box,
+        .content-panel > .network-diagram,
+        .content-panel > .stats-grid,
+        .content-panel > .btn-group {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .btn-group {
+            padding: 24px 0 0 0;
+        }
+
+        
+        .viewer-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 14px 18px;
+            background: var(--bg-gray);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .control-label {
+            color: var(--section-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        select {
+            background: var(--bg-white);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: var(--radius);
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--section-primary);
+        }
+
+        .viewer-container {
+            width: 100%;
+            height: 300px;
+            background: var(--bg-gray);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            position: relative;
+            overflow: hidden;
+            margin: 24px 0;
+        }
+
+        .viewer-label {
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: rgba(255,255,255,0.9);
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 10;
+        }
+
+        .oxi-flow {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 28px;
+            background: var(--bg-gray);
+            border-radius: var(--radius);
+            margin: 32px 0;
+        }
+
+        .oxi-step {
+            text-align: center;
+        }
+
+        .oxi-state {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 3px solid var(--rc-primary);
+            color: var(--rc-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 0 auto 10px;
+            background: var(--rc-light);
+        }
+
+        .oxi-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            max-width: 130px;
+            line-height: 1.5;
+        }
+
+        .oxi-arrow {
+            font-size: 1.6rem;
+            color: var(--text-muted);
+        }
+    </style>
+    <link rel="stylesheet" href="../css/header.css">
+</head>
+<body class="theme-purple">
+
+    
+    <header>
+        <div class="header-inner">
+            <a href="../index.html" class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="28" stroke="#8b5cf6" stroke-width="3" fill="none"/>
+                        <circle cx="32" cy="15" r="6" fill="#3b82f6"/>
+                        <circle cx="49" cy="32" r="6" fill="#10b981"/>
+                        <circle cx="32" cy="49" r="6" fill="#f59e0b"/>
+                        <circle cx="15" cy="32" r="6" fill="#ef4444"/>
+                        <circle cx="32" cy="32" r="7" fill="#8b5cf6"/>
+                        <path d="M32 21 L32 25 M41 32 L37 32 M32 43 L32 39 M23 32 L27 32" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M28 28 L25 25 M36 28 L39 25 M36 36 L39 39 M28 36 L25 39" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">GenAI Research</span>
+                    <span class="logo-subtitle">Innovate & Discover</span>
+                </div>
+            </a>
+
+            <nav>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../AI/" >Artificial Intelligence</a></li>
+                    <li><a href="../TMC/" class="active-tmc">Transition Metal Catalysis</a></li>
+                    <li><a href="../reductive-coupling/" >Reductive Coupling</a></li>
+                    <li><a href="../virus/" >Virology</a></li>
+                    <li><a href="../technical-modules/">Technical Modules</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Module</span>
+                <div class="sidebar-subtitle">2. The Role of Metal</div>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item active" data-panel="overview">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                    <span class="sidebar-item-text">Overview</span>
+                </li>
+            </ul>
+            <div class="sidebar-section"><span class="sidebar-section-title">Sections</span></div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item" data-panel="orbitals">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 0 20 10 10 0 0 1 0-20"/></svg>
+                    <span class="sidebar-item-text">d-Orbitals</span>
+                </li>
+                <li class="sidebar-item" data-panel="splitting">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+                    <span class="sidebar-item-text">Crystal Field</span>
+                </li>
+                <li class="sidebar-item" data-panel="backbond">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                    <span class="sidebar-item-text">π-Backbonding</span>
+                </li>
+                <li class="sidebar-item" data-panel="redox">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    <span class="sidebar-item-text">Redox States</span>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="content-area">
+            <div id="overview" class="content-panel active">
+                <div class="content-header">
+                    <h2>The Role of Transition Metals</h2>
+                    <p>Cross-coupling is not merely a matter of mixing reagents; it is a quantum mechanical event orchestrated by the transition metal. The metal's ability to manipulate electrons via its d-orbitals transforms thermodynamically unfavorable reactions into spontaneous processes.</p>
+                </div>
+                <h3>What You'll Learn</h3>
+                <ul>
+                    <li>Electron wavefunctions and d-orbital shapes</li>
+                    <li>Crystal Field Theory and orbital splitting</li>
+                    <li>The Dewar-Chatt-Duncanson model for bond activation</li>
+                    <li>The 18-electron rule and redox flexibility</li>
+                </ul>
+                <div class="highlight-box purple">
+                    <h4>Why Nickel?</h4>
+                    <p>Nickel can access oxidation states +1 and +3, enabling Single Electron Transfer (SET) mechanisms. This allows Ni to couple inert alkyl halides and C(sp³)-O bonds that Palladium cannot touch.</p>
+                </div>
+                <div class="btn-group">
+                    <a href="#" class="btn btn-primary" onclick="showPanel('orbitals'); return false;">Start Learning →</a>
+                    <a href="quiz.html" class="btn btn-outline">Take Quiz</a>
+                </div>
+            </div>
+
+            <div id="orbitals" class="content-panel">
+                <div class="content-header">
+                    <h2>Electron Wavefunctions & d-Orbitals</h2>
+                    <p>According to the Schrödinger equation, electrons exist as wavefunctions (Ψ). The shapes we visualize (orbitals) represent regions where the probability of finding an electron is high (Ψ²).</p>
+                </div>
+
+                <div class="highlight-box purple">
+                    <h4>Key Concept: Nodes and Phases</h4>
+                    <p>Each lobe of a p or d orbital has a mathematical sign (phase): positive (+) or negative (-). When orbitals overlap during bond formation, "like" phases constructively interfere (bonding), while "opposite" phases destructively interfere (antibonding).</p>
+                </div>
+
+                <div class="viewer-controls">
+                    <span class="control-label">Visualize Orbital:</span>
+                    <select id="orbitalSelector">
+                        <option value="s">s-orbital (Spherical)</option>
+                        <option value="p_x">p-orbital (px)</option>
+                        <option value="p_y">p-orbital (py)</option>
+                        <option value="p_z">p-orbital (pz)</option>
+                        <option value="d_xy" selected>d-orbital (dxy)</option>
+                        <option value="d_x2-y2">d-orbital (dx²-y²)</option>
+                        <option value="d_z2">d-orbital (dz²)</option>
+                    </select>
+                </div>
+
+                <div id="orbitalViewer" class="viewer-container">
+                    <span class="viewer-label">Interactive 3D Viewport</span>
+                </div>
+
+                <p style="text-align:center; font-size:0.85rem; color:var(--text-muted);">
+                    Observe the <strong>dxy</strong> orbital. Note the nodal planes along the X and Z axes. The alternating colors represent opposite wavefunction phases.
+                </p>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('overview'); return false;">← Back</a>
+                    <a href="#" class="btn btn-primary" onclick="showPanel('splitting'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            <div id="splitting" class="content-panel">
+                <div class="content-header">
+                    <h2>Crystal Field Theory & d-Orbital Splitting</h2>
+                    <p>In a free ion, all five d-orbitals are degenerate (same energy). However, when ligands approach the metal, they repel the d-electrons, causing the orbitals to split into different energy levels.</p>
+                </div>
+
+                <div class="highlight-box purple">
+                    <h4>The Octahedral Splitting (Δoct)</h4>
+                    <p>In an octahedral complex (ML₆), ligands approach along the Cartesian axes (X, Y, Z). Orbitals pointing <strong>directly</strong> at ligands (dx²-y², dz²) experience maximum repulsion and become higher energy (eg set). Orbitals lying <strong>between</strong> the ligands (dxy, dxz, dyz) experience less repulsion and become lower energy (t₂g set).</p>
+                </div>
+
+                <h3>High Spin vs. Low Spin</h3>
+                <p>The energy gap (Δ) determines the electronic configuration. If the ligand field is weak (small Δ), electrons occupy higher orbitals to avoid pairing energy (P) — this is <strong>High Spin</strong>. If the ligand field is strong (large Δ), electrons pair up in lower orbitals — this is <strong>Low Spin</strong>.</p>
+
+                <h3>Impact on Catalysis</h3>
+                <ul>
+                    <li><strong>Stability:</strong> A large Δ (strong field ligands like CO or CN⁻) stabilizes low oxidation states, facilitating Reductive Elimination.</li>
+                    <li><strong>Reactivity:</strong> A small Δ (weak field) keeps the metal in a high-spin state, often making it more labile, which favors Oxidative Addition.</li>
+                </ul>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('orbitals'); return false;">← Back</a>
+                    <a href="#" class="btn btn-primary" onclick="showPanel('backbond'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            <div id="backbond" class="content-panel">
+                <div class="content-header">
+                    <h2>The Dewar-Chatt-Duncanson Model</h2>
+                    <p>In advanced couplings (Stille, Sonogashira), the bond between the metal and the nucleophile is a synergistic two-way street described by the Dewar-Chatt-Duncanson model.</p>
+                </div>
+
+                <div class="module-cards">
+                    <div class="module-card">
+                        <h4 style="color: var(--ai-primary);">σ-Donation</h4>
+                        <p>The filled σ bonding orbital of the ligand (e.g., the C=C π bond) overlaps with an empty hybrid orbital on the metal. This donates electron density <strong>to</strong> the metal.</p>
+                    </div>
+                    <div class="module-card">
+                        <h4 style="color: var(--tmc-primary);">π-Backbonding</h4>
+                        <p>Filled metal d-orbitals overlap with the empty π* antibonding orbital of the ligand. This donates electron density <strong>back</strong> to the ligand, weakening its internal bond.</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box purple">
+                    <h4>Synergy & Bond Activation</h4>
+                    <p>Crucially, populating the ligand's π* orbital weakens the ligand's internal bond. For example, in alkene coordination, the C=C bond lengthens and weakens, effectively "priming" it for the next step in the catalytic cycle.</p>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('splitting'); return false;">← Back</a>
+                    <a href="#" class="btn btn-primary" onclick="showPanel('redox'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            <div id="redox" class="content-panel">
+                <div class="content-header">
+                    <h2>The 18-Electron Rule & Redox States</h2>
+                    <p>Transition metals tend to achieve 18 valence electrons (noble gas configuration). However, <strong>catalysis requires instability</strong> — the metal must oscillate between saturated and unsaturated configurations.</p>
+                </div>
+
+                <h3>Oxidation State Flow</h3>
+                <div class="oxi-flow">
+                    <div class="oxi-step">
+                        <div class="oxi-state">M(0)</div>
+                        <div class="oxi-desc">d¹⁰ config. Stable 18e⁻, often 14e or 16e complex</div>
+                    </div>
+                    <span class="oxi-arrow">➜</span>
+                    <div class="oxi-step">
+                        <div class="oxi-state">M(II)</div>
+                        <div class="oxi-desc">d⁸ config. Square planar. Strong ligands stabilize</div>
+                    </div>
+                    <span class="oxi-arrow">➜</span>
+                    <div class="oxi-step">
+                        <div class="oxi-state">M(IV)</div>
+                        <div class="oxi-desc">d⁶ config. Accessible to Ni. High energy state</div>
+                    </div>
+                </div>
+
+                <h3>The "Chameleonic" Nature of Nickel</h3>
+                <p>Palladium generally cycles between 0 and +2 via a two-electron redox process. Nickel is unique because it can access <strong>+1 and +3 oxidation states</strong>, enabling Single Electron Transfer (SET) mechanisms for coupling inert substrates.</p>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('backbond'); return false;">← Back</a>
+                    <a href="lecture-3-mechanism.html" class="btn btn-primary">Next Module →</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer><p>Powered by TMC AI Engine | AI in Chemistry Initiative</p></footer>
+
+    <script>
+        // Sidebar Navigation
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const contentPanels = document.querySelectorAll('.content-panel');
+        function showPanel(panelId) {
+            sidebarItems.forEach(i => i.classList.remove('active'));
+            contentPanels.forEach(p => p.classList.remove('active'));
+            document.querySelector(`[data-panel="${panelId}"]`).classList.add('active');
+            document.getElementById(panelId).classList.add('active');
+        }
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => showPanel(item.getAttribute('data-panel')));
+        });
+
+        // 3D Orbital Viewer
+        let orbitalViewer = null;
+        function drawAxes(v) {
+            const axisLen = 4;
+            v.addCylinder({start: {x:0,y:0,z:0}, end: {x:axisLen,y:0,z:0}, radius: 0.05, color: 'red'});
+            v.addLabel("X", {position: {x:axisLen+0.2, y:0, z:0}, fontColor: 'red', fontSize: 12});
+            v.addCylinder({start: {x:0,y:0,z:0}, end: {x:0,y:axisLen,z:0}, radius: 0.05, color: 'green'});
+            v.addLabel("Y", {position: {x:0, y:axisLen+0.2, z:0}, fontColor: 'green', fontSize: 12});
+            v.addCylinder({start: {x:0,y:0,z:0}, end: {x:0,y:0,z:axisLen}, radius: 0.05, color: 'blue'});
+            v.addLabel("Z", {position: {x:0, y:0, z:axisLen+0.2}, fontColor: 'blue', fontSize: 12});
+        }
+        function drawOrbital(v, type) {
+            v.clear();
+            drawAxes(v);
+            v.addSphere({center: {x:0, y:0, z:0}, radius: 0.4, color: 'white', opacity: 0.9});
+            const lobeRadius = 1.2, baseDist = 1.8, diagDist = baseDist / 1.414;
+            const lobe1 = "#3b82f6", lobe2 = "#7c3aed";
+            switch(type) {
+                case 's': v.addSphere({center: {x:0, y:0, z:0}, radius: 1.5, color: lobe1, opacity: 0.5}); break;
+                case 'p_x':
+                    v.addSphere({center: {x:baseDist, y:0, z:0}, radius: lobeRadius, color: lobe1, opacity: 0.6});
+                    v.addSphere({center: {x:-baseDist, y:0, z:0}, radius: lobeRadius, color: lobe2, opacity: 0.6});
+                    break;
+                case 'p_y':
+                    v.addSphere({center: {x:0, y:baseDist, z:0}, radius: lobeRadius, color: lobe1, opacity: 0.6});
+                    v.addSphere({center: {x:0, y:-baseDist, z:0}, radius: lobeRadius, color: lobe2, opacity: 0.6});
+                    break;
+                case 'p_z':
+                    v.addSphere({center: {x:0, y:0, z:baseDist}, radius: lobeRadius, color: lobe1, opacity: 0.6});
+                    v.addSphere({center: {x:0, y:0, z:-baseDist}, radius: lobeRadius, color: lobe2, opacity: 0.6});
+                    break;
+                case 'd_xy':
+                    v.addSphere({center: {x:diagDist, y:diagDist, z:0}, radius: lobeRadius, color: lobe1, opacity: 0.6});
+                    v.addSphere({center: {x:-diagDist, y:-diagDist, z:0}, radius: lobeRadius, color: lobe1, opacity: 0.6});
+                    v.addSphere({center: {x:-diagDist, y:diagDist, z:0}, radius: lobeRadius, color: lobe2, opacity: 0.6});
+                    v.addSphere({center: {x:diagDist, y:-diagDist, z:0}, radius: lobeRadius, color: lobe2, opacity: 0.6});
+                    break;
+                case 'd_x2-y2':
+                    v.addSphere({center: {x:baseDist, y:0, z:0}, radius: lobeRadius, color: lobe1, opacity: 0.6});
+                    v.addSphere({center: {x:-baseDist, y:0, z:0}, radius: lobeRadius, color: lobe1, opacity: 0.6});
+                    v.addSphere({center: {x:0, y:baseDist, z:0}, radius: lobeRadius, color: lobe2, opacity: 0.6});
+                    v.addSphere({center: {x:0, y:-baseDist, z:0}, radius: lobeRadius, color: lobe2, opacity: 0.6});
+                    break;
+                case 'd_z2':
+                    v.addSphere({center: {x:0, y:0, z:2.2}, radius: 1.1, color: lobe1, opacity: 0.6});
+                    v.addSphere({center: {x:0, y:0, z:-2.2}, radius: 1.1, color: lobe1, opacity: 0.6});
+                    for (let i = 0; i < 32; i++) {
+                        const angle = (i / 32) * 2 * Math.PI;
+                        v.addSphere({center: {x: Math.cos(angle) * 1.3, y: Math.sin(angle) * 1.3, z: 0}, radius: 0.35, color: lobe2, opacity: 0.7});
+                    }
+                    break;
+            }
+            v.zoomTo();
+            v.rotate(45, 'x');
+            v.render();
+        }
+        function initOrbitalViewer() {
+            const container = document.getElementById('orbitalViewer');
+            if (!container) return;
+            orbitalViewer = $3Dmol.createViewer(container, { backgroundColor: "transparent" });
+            const selector = document.getElementById('orbitalSelector');
+            drawOrbital(orbitalViewer, selector.value);
+            selector.addEventListener('change', (e) => drawOrbital(orbitalViewer, e.target.value));
+        }
+        setTimeout(initOrbitalViewer, 100);
+    </script>
+</body>
+</html>

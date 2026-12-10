@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture 1: The Basics | TMC - GenAI Research</title>
+    <link rel="stylesheet" href="css/shared.css">
+    <style>
+        
+        .content-panel {
+            padding: 24px;
+        }
+        .content-header {
+            margin: -24px -24px 24px -24px;
+            padding: 32px 24px;
+        }
+        .content-panel > h2,
+        .content-panel > h3 {
+            padding: 0;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+        .content-panel > p,
+        .content-panel > ul,
+        .content-panel > ol {
+            padding: 0;
+        }
+        .content-panel > ul,
+        .content-panel > ol {
+            padding-left: 24px;
+        }
+        .content-panel > .highlight-box,
+        .content-panel > .info-box,
+        .content-panel > .warning-box,
+        .content-panel > .module-cards,
+        .content-panel > .steps-container,
+        .content-panel > .reaction-scheme,
+        .content-panel > .diagram-container,
+        .content-panel > .cards-grid,
+        .content-panel > .data-table,
+        .content-panel > .formula-box,
+        .content-panel > .network-diagram,
+        .content-panel > .stats-grid,
+        .content-panel > .btn-group {
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .btn-group {
+            padding: 24px 0 0 0;
+        }
+
+        
+        .reaction-scheme {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 28px 24px;
+            background: var(--bg-gray);
+            border-radius: var(--radius);
+            margin: 32px 0;
+        }
+
+        .chem-box {
+            padding: 14px 22px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .chem-box.nucleophile {
+            background: var(--ai-light);
+            border: 1px solid var(--ai-primary);
+            color: var(--ai-primary);
+        }
+
+        .chem-box.electrophile {
+            background: var(--tmc-light);
+            border: 1px solid var(--tmc-primary);
+            color: var(--tmc-primary);
+        }
+
+        .chem-box.product {
+            background: var(--rc-light);
+            border: 1px solid var(--rc-primary);
+            color: var(--rc-primary);
+        }
+
+        .chem-box.byproduct {
+            background: var(--bg-gray);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .chem-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .arrow-symbol {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .step-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: var(--bg-gray);
+            border-radius: var(--radius);
+            border-left: 4px solid var(--section-primary);
+            margin-bottom: 8px;
+        }
+
+        .step-number {
+            width: 36px;
+            height: 36px;
+            background: var(--section-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-size: 0.95rem;
+        }
+
+        .step-content h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+    </style>
+    <link rel="stylesheet" href="../css/header.css">
+</head>
+<body class="theme-purple">
+
+    
+    <header>
+        <div class="header-inner">
+            <a href="../index.html" class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="28" stroke="#8b5cf6" stroke-width="3" fill="none"/>
+                        <circle cx="32" cy="15" r="6" fill="#3b82f6"/>
+                        <circle cx="49" cy="32" r="6" fill="#10b981"/>
+                        <circle cx="32" cy="49" r="6" fill="#f59e0b"/>
+                        <circle cx="15" cy="32" r="6" fill="#ef4444"/>
+                        <circle cx="32" cy="32" r="7" fill="#8b5cf6"/>
+                        <path d="M32 21 L32 25 M41 32 L37 32 M32 43 L32 39 M23 32 L27 32" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M28 28 L25 25 M36 28 L39 25 M36 36 L39 39 M28 36 L25 39" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">GenAI Research</span>
+                    <span class="logo-subtitle">Innovate & Discover</span>
+                </div>
+            </a>
+
+            <nav>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../AI/" >Artificial Intelligence</a></li>
+                    <li><a href="../TMC/" class="active-tmc">Transition Metal Catalysis</a></li>
+                    <li><a href="../reductive-coupling/" >Reductive Coupling</a></li>
+                    <li><a href="../virus/" >Virology</a></li>
+                    <li><a href="../technical-modules/">Technical Modules</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    
+    <div class="main-wrapper">
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Module</span>
+                <div class="sidebar-subtitle">1. Cross-Coupling Basics</div>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item active" data-panel="overview">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                    <span class="sidebar-item-text">Overview</span>
+                </li>
+            </ul>
+            
+            <div class="sidebar-section">
+                <span class="sidebar-section-title">Sections</span>
+            </div>
+            
+            <ul class="sidebar-nav">
+                <li class="sidebar-item" data-panel="reaction">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                    <span class="sidebar-item-text">General Reaction</span>
+                </li>
+                <li class="sidebar-item" data-panel="challenges">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    </svg>
+                    <span class="sidebar-item-text">Challenges</span>
+                </li>
+                <li class="sidebar-item" data-panel="history">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
+                    </svg>
+                    <span class="sidebar-item-text">History & Nobel</span>
+                </li>
+                <li class="sidebar-item" data-panel="cycle">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23,4 23,10 17,10"/><polyline points="1,20 1,14 7,14"/>
+                        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                    </svg>
+                    <span class="sidebar-item-text">Catalytic Cycle</span>
+                </li>
+                <li class="sidebar-item" data-panel="reactions">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>
+                    </svg>
+                    <span class="sidebar-item-text">Name Reactions</span>
+                </li>
+            </ul>
+        </aside>
+
+        
+        <main class="content-area">
+            
+            <div id="overview" class="content-panel active">
+                <div class="content-header">
+                    <h2>The Basics: Cross-Coupling Reactions</h2>
+                    <p>Cross-coupling reactions are a class of metal-catalyzed reactions where an organic halide (or pseudohalide) and an organometallic compound react to form a new carbon-carbon bond. These reactions have revolutionized organic synthesis and earned the 2010 Nobel Prize in Chemistry.</p>
+                </div>
+
+                <h3>What You'll Learn</h3>
+                <ul>
+                    <li>The general reaction scheme and key components</li>
+                    <li>Historical challenges in organic synthesis</li>
+                    <li>The 2010 Nobel Prize and key contributors</li>
+                    <li>The three-step catalytic cycle mechanism</li>
+                    <li>Common "Name" reactions and their characteristics</li>
+                </ul>
+
+                <div class="highlight-box purple">
+                    <h4>Why This Matters</h4>
+                    <p>Before the advent of cross-coupling, chemists relied on less selective methods. Cross-coupling provides a powerful method to construct complex organic scaffolds with high chemoselectivity, overcoming the limitations of traditional organometallic reagents.</p>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-primary" onclick="showPanel('reaction'); return false;">Start Learning →</a>
+                    <a href="quiz.html" class="btn btn-outline">Take Quiz</a>
+                </div>
+            </div>
+
+            
+            <div id="reaction" class="content-panel">
+                <div class="content-header">
+                    <h2>The General Reaction Scheme</h2>
+                    <p>According to the IUPAC definition, cross-coupling follows a generic scheme involving two coupling partners and a metal catalyst.</p>
+                </div>
+
+                <div class="reaction-scheme">
+                    <div style="text-align: center;">
+                        <div class="chem-box nucleophile">R-M</div>
+                        <div class="chem-label">Nucleophile</div>
+                    </div>
+                    <span class="arrow-symbol">+</span>
+                    <div style="text-align: center;">
+                        <div class="chem-box electrophile">R'-X</div>
+                        <div class="chem-label">Electrophile</div>
+                    </div>
+                    <span class="arrow-symbol" style="color: var(--rc-primary);">→</span>
+                    <div style="text-align: center;">
+                        <div class="chem-box product">R-R'</div>
+                        <div class="chem-label">Product</div>
+                    </div>
+                    <span class="arrow-symbol">+</span>
+                    <div style="text-align: center;">
+                        <div class="chem-box byproduct">M-X</div>
+                        <div class="chem-label">Byproduct</div>
+                    </div>
+                </div>
+
+                <h3>Key Components</h3>
+                <ul>
+                    <li><strong>R-M:</strong> The organometallic reagent (e.g., Grignard, Organoboron, Organozinc). This provides the nucleophilic fragment.</li>
+                    <li><strong>R'-X:</strong> The organic electrophile (e.g., Aryl halide). Contains the leaving group (X = Br, I, OTF).</li>
+                    <li><strong>Catalyst:</strong> Usually Palladium (Pd) or Nickel (Ni) to facilitate the coupling.</li>
+                </ul>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-primary" onclick="showPanel('challenges'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            
+            <div id="challenges" class="content-panel">
+                <div class="content-header">
+                    <h2>Challenges in the Lab</h2>
+                    <p>While the ideal cross-coupling reaction is chemically simple, achieving it in the lab is difficult. Historically, chemists have faced three major hurdles.</p>
+                </div>
+
+                <div class="module-cards">
+                    <div class="module-card">
+                        <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ai-primary)" stroke-width="2" style="vertical-align: middle; margin-right: 8px;"><path d="M9 3h6v6l4 7.5a2 2 0 0 1-1.75 2.98H6.75A2 2 0 0 1 5 16.5L9 9V3z"/><line x1="9" y1="3" x2="15" y2="3"/></svg> Functional Group Compatibility</h4>
+                        <p>Traditional reagents like Grignards are too reactive. They act as strong bases and attack sensitive groups (esters, carbonyls), destroying the molecule.</p>
+                    </div>
+                    <div class="module-card">
+                        <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rc-primary)" stroke-width="2" style="vertical-align: middle; margin-right: 8px;"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg> Sustainability</h4>
+                        <p>Many processes rely on expensive precious metals (Palladium) and toxic reagents (Stille), making them costly and environmentally harmful.</p>
+                    </div>
+                    <div class="module-card">
+                        <h4><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--virus-primary)" stroke-width="2" style="vertical-align: middle; margin-right: 8px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Side Reactions</h4>
+                        <p>In alkyl-alkyl couplings, the formation of alkenes (isomerization) is often a major side reaction, reducing yield and selectivity.</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('reaction'); return false;">← Back</a>
+                    <a href="#" class="btn btn-primary" onclick="showPanel('history'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            
+            <div id="history" class="content-panel">
+                <div class="content-header">
+                    <h2>A Brief History & The Nobel Prize</h2>
+                    <p>The development of cross-coupling is a landmark achievement in synthetic organic chemistry, culminating in the 2010 Nobel Prize.</p>
+                </div>
+
+                <div class="steps-container">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>1972: The First Step</h4>
+                            <p>Makoto Kumada and co-workers report the first cross-coupling reaction using a Nickel catalyst (Kumada Coupling).</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>1977: The Palladium Era</h4>
+                            <p>Richard F. Heck, Ei-ichi Negishi, and Akira Suzuki publish seminal papers on Palladium-catalyzed couplings of alkenes (Heck) and organoborons/zinc reagents.</p>
+                        </div>
+                    </div>
+                    <div class="step-item" style="border-left-color: var(--rc-primary);">
+                        <div class="step-number" style="background: var(--rc-primary);">3</div>
+                        <div class="step-content">
+                            <h4>2010: The Nobel Prize</h4>
+                            <p>The Nobel Prize in Chemistry is awarded jointly to <strong>Heck, Negishi, and Suzuki</strong> "for palladium-catalyzed cross couplings in organic synthesis".</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('challenges'); return false;">← Back</a>
+                    <a href="#" class="btn btn-primary" onclick="showPanel('cycle'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            
+            <div id="cycle" class="content-panel">
+                <div class="content-header">
+                    <h2>The Catalytic Cycle</h2>
+                    <p>The solution to these challenges is the Transition Metal Catalyst. It acts as a temporary mediator that controls the energy flow between reactants.</p>
+                </div>
+
+                <div class="steps-container">
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Oxidative Addition</h4>
+                            <p>The metal catalyst (M) inserts into the Carbon-Halogen (C-X) bond of the electrophile. The metal is "oxidized" (gains electrons) as it forms two new bonds. Metal changes oxidation state (e.g., 0 → +2).</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Transmetalation</h4>
+                            <p>The nucleophile (R-M) transfers its organic group to the metal center, pairing it with the electrophile fragment.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Reductive Elimination</h4>
+                            <p>The two organic groups bond together (R-R') and are released. The metal is reduced (loses electrons) and is freed to start the cycle again.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box purple">
+                    <h4>Stereochemistry</h4>
+                    <p>The exact stereochemical outcome depends heavily on the ligand and the metal. Reactions involving organostannanes (Stille) often proceed with retention of configuration (stereoretentive).</p>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('history'); return false;">← Back</a>
+                    <a href="#" class="btn btn-primary" onclick="showPanel('reactions'); return false;">Continue →</a>
+                </div>
+            </div>
+
+            
+            <div id="reactions" class="content-panel">
+                <div class="content-header">
+                    <h2>Common "Name" Reactions</h2>
+                    <p>Cross-coupling is a family of reactions categorized by the specific organometallic reagent used in the Transmetalation step.</p>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Reaction</th>
+                            <th>Reagent</th>
+                            <th>Key Features</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Suzuki-Miyaura</strong></td>
+                            <td>Organoboron</td>
+                            <td>Non-toxic, air-stable. Requires a base. Works in aqueous solvents.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Stille</strong></td>
+                            <td>Organostannane</td>
+                            <td>Highly functional group tolerant. <strong>Major Drawback:</strong> Organotin compounds are highly toxic.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Negishi</strong></td>
+                            <td>Organozinc</td>
+                            <td>Highly reactive and chemoselective. Less sensitive than Grignards.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kumada</strong></td>
+                            <td>Grignard</td>
+                            <td>Very reactive. Requires Nickel or Iron catalysts. Limited functional group tolerance.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Heck</strong></td>
+                            <td>Alkene</td>
+                            <td>Unique—does not require an organometallic nucleophile.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sonogashira</strong></td>
+                            <td>Alkynyl</td>
+                            <td>Couples terminal alkynes. Uses a Pd/Cu co-catalyst system.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Palladium vs. Nickel</h3>
+                <div class="module-cards">
+                    <div class="module-card">
+                        <h4>Pd - Palladium Limitation</h4>
+                        <p>Pd is the "Gold Standard" for standard C-X bonds. However, Pd(0) is relatively "soft" and lacks the driving force to break strong C-O bonds in biomass.</p>
+                    </div>
+                    <div class="module-card">
+                        <h4>Ni - Nickel Solution</h4>
+                        <p>Nickel is significantly "harder" and can access higher oxidation states. This allows it to forcibly activate strong bonds like C-O.</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="#" class="btn btn-outline" onclick="showPanel('cycle'); return false;">← Back</a>
+                    <a href="lecture-2-metal.html" class="btn btn-primary">Next Module →</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    
+    <footer>
+        <p>Powered by TMC AI Engine | AI in Chemistry Initiative</p>
+    </footer>
+
+    <script>
+        
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const contentPanels = document.querySelectorAll('.content-panel');
+
+        function showPanel(panelId) {
+            sidebarItems.forEach(i => i.classList.remove('active'));
+            contentPanels.forEach(p => p.classList.remove('active'));
+            
+            document.querySelector(`[data-panel="${panelId}"]`).classList.add('active');
+            document.getElementById(panelId).classList.add('active');
+        }
+
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const panelId = item.getAttribute('data-panel');
+                showPanel(panelId);
+            });
+        });
+    </script>
+</body>
+</html>

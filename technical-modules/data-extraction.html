@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Extraction | TMC — GenAI Research</title>
+    <link rel="stylesheet" href="../css/header.css">
+    <style>
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --primary-darker: #6d28d9;
+            --primary-light: #ede9fe;
+            --primary-lighter: #f5f3ff;
+            --primary-glow: rgba(139, 92, 246, 0.25);
+            --success: #10b981;
+            --success-dark: #059669;
+            --success-light: #d1fae5;
+            --info: #3b82f6;
+            --info-light: #dbeafe;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --bg-body: #f0f2f5;
+            --bg-sidebar: #0f172a;
+            --bg-sidebar-hover: #1e293b;
+            --bg-sidebar-active: rgba(139, 92, 246, 0.15);
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --bg-code: #f1f5f9;
+            --text-sidebar: #cbd5e1;
+            --text-sidebar-muted: #64748b;
+            --text-sidebar-active: #a78bfa;
+            --border-sidebar: #1e293b;
+            
+            --radius: 10px;
+            --radius-sm: 6px;
+            --radius-lg: 14px;
+            --radius-xl: 20px;
+            --radius-full: 9999px;
+            
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --shadow-xl: 0 12px 40px rgba(0,0,0,0.16);
+            --sidebar-width: 260px;
+            --header-height: 72px;
+            --transition: 0.25s ease;
+        }
+
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            padding-top: 0;
+            background: var(--bg-body);
+        }
+
+        
+        .app-layout {
+            display: flex;
+            flex: 1;
+            padding-top: var(--header-height);
+        }
+
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-sidebar);
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 100;
+            border-right: 1px solid var(--border-sidebar);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border-sidebar); border-radius: 4px; }
+
+        .sidebar-section {
+            padding: 20px 18px;
+            border-bottom: 1px solid var(--border-sidebar);
+        }
+        .sidebar-section:last-child { border-bottom: none; }
+
+        .sidebar-section-title {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-sidebar-active);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar-section-title svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+        .sidebar-text {
+            font-size: 0.82rem;
+            color: var(--text-sidebar);
+            line-height: 1.65;
+        }
+
+        
+        .sidebar-info-box {
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            border-radius: var(--radius);
+            padding: 12px;
+            margin-top: 12px;
+        }
+        .sidebar-info-box h4 {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-sidebar-active);
+            margin-bottom: 4px;
+        }
+        .sidebar-info-box p {
+            font-size: 0.75rem;
+            color: var(--text-sidebar-muted);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        
+        .step-flow { display: flex; flex-direction: column; gap: 6px; }
+        .step-flow-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-sidebar-hover);
+            border-radius: var(--radius);
+            transition: background var(--transition);
+        }
+        .step-flow-item:hover { background: rgba(139, 92, 246, 0.12); }
+        .step-flow-number {
+            width: 22px; height: 22px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+        }
+        .step-flow-text { font-size: 0.82rem; font-weight: 500; color: var(--text-sidebar); }
+        .step-flow-arrow { display: flex; justify-content: center; padding: 1px 0; }
+        .step-flow-arrow svg { width: 14px; height: 14px; color: var(--text-sidebar-muted); }
+
+        
+        .data-list { display: flex; flex-direction: column; gap: 6px; }
+        .data-list-item {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-sidebar-hover);
+            border-radius: var(--radius);
+            border-left: 3px solid var(--primary);
+            transition: all var(--transition);
+        }
+        .data-list-item:hover { background: rgba(139, 92, 246, 0.12); }
+        .data-list-item svg { width: 15px; height: 15px; color: var(--text-sidebar-active); flex-shrink: 0; margin-top: 1px; }
+        .data-list-content h4 { font-size: 0.78rem; font-weight: 600; color: var(--text-sidebar); margin: 0; }
+        .data-list-content p { font-size: 0.7rem; color: var(--text-sidebar-muted); margin: 2px 0 0 0; }
+
+        
+        .pipeline-compare { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+        .pipeline-card {
+            background: var(--bg-sidebar-hover);
+            border-radius: var(--radius);
+            padding: 12px;
+            border: 1px solid var(--border-sidebar);
+            transition: all var(--transition);
+        }
+        .pipeline-card:hover { border-color: rgba(139, 92, 246, 0.3); }
+        .pipeline-card h4 {
+            font-size: 0.8rem; font-weight: 600; color: var(--text-sidebar);
+            margin-bottom: 4px; display: flex; align-items: center; gap: 6px;
+        }
+        .pipeline-card p { font-size: 0.72rem; color: var(--text-sidebar-muted); line-height: 1.5; margin: 0; }
+        .pipeline-badge {
+            font-size: 0.6rem; font-weight: 700; padding: 2px 7px;
+            border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        .pipeline-badge.fast { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .pipeline-badge.advanced { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
+
+        
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: calc(100vh - var(--header-height));
+            padding: 32px;
+        }
+
+        
+        .page-header {
+            margin-bottom: 28px;
+        }
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-header h1 .header-icon {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius-lg);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+        .page-header h1 .header-icon svg { width: 22px; height: 22px; color: white; }
+        .page-header p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: box-shadow var(--transition);
+        }
+        .card:hover { box-shadow: var(--shadow-md); }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .card-header h2 {
+            font-size: 1.05rem; font-weight: 700; color: var(--text-main);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .card-header h2 svg { width: 18px; height: 18px; color: var(--primary); }
+
+        .card-body { padding: 24px; }
+
+        .section-gap { margin-bottom: 24px; }
+
+        
+        .provider-pills {
+            display: flex; flex-wrap: wrap; gap: 8px;
+        }
+        .provider-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-full);
+            background: var(--bg-white);
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all var(--transition);
+            position: relative;
+            pointer-events: auto !important;
+            z-index: 1;
+        }
+        .provider-pill:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-lighter);
+        }
+        .provider-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+        .provider-pill .vision-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 18px; height: 18px;
+            background: rgba(139, 92, 246, 0.15);
+            border-radius: 50%;
+        }
+        .provider-pill.active .vision-badge { background: rgba(255,255,255,0.25); }
+        .provider-pill .vision-badge svg { width: 11px; height: 11px; }
+        .provider-pill .pill-desc {
+            font-size: 0.7rem; font-weight: 400; opacity: 0.7;
+        }
+        .provider-pill.active .pill-desc { opacity: 0.85; }
+
+        
+        .api-key-card {
+            margin-top: 16px;
+            padding: 16px 20px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition);
+        }
+        .api-key-card label {
+            font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);
+            display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+        }
+        .api-key-card label .required { color: var(--danger); }
+        .api-key-card label svg { width: 15px; height: 15px; color: var(--text-muted); }
+        .api-key-row { display: flex; gap: 8px; }
+        .api-key-row input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 0.88rem;
+            font-family: 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+            background: var(--bg-white);
+            transition: all var(--transition);
+        }
+        .api-key-row input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+        .toggle-vis-btn {
+            padding: 10px 14px;
+            background: var(--bg-white);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all var(--transition);
+            color: var(--text-muted);
+        }
+        .toggle-vis-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-lighter); }
+        .toggle-vis-btn svg { width: 18px; height: 18px; }
+        .api-key-hint {
+            font-size: 0.75rem; color: var(--text-muted); margin-top: 6px;
+        }
+        .api-key-hint a { color: var(--primary); text-decoration: none; font-weight: 500; }
+        .api-key-hint a:hover { text-decoration: underline; }
+
+        
+        .model-row { margin-top: 16px; }
+        .model-row label {
+            display: block; font-size: 0.82rem; color: var(--text-muted);
+            margin-bottom: 6px; font-weight: 500;
+        }
+        .model-row select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 0.88rem;
+            background: var(--bg-white);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        .model-row select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+        
+        .mode-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+        .mode-card {
+            position: relative;
+            padding: 22px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            background: var(--bg-white);
+            cursor: pointer;
+            transition: all var(--transition);
+            overflow: hidden;
+            pointer-events: auto !important;
+            z-index: 1;
+        }
+        .mode-card:hover {
+            border-color: var(--primary-light);
+            background: var(--primary-lighter);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .mode-card.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 6px 24px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+        .mode-card .mode-icon {
+            width: 40px; height: 40px;
+            border-radius: var(--radius);
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px;
+            transition: all var(--transition);
+        }
+        .mode-card .mode-icon svg { width: 22px; height: 22px; }
+        .mode-card:not(.active) .mode-icon {
+            background: var(--primary-light);
+        }
+        .mode-card:not(.active) .mode-icon svg { color: var(--primary); }
+        .mode-card.active .mode-icon { background: rgba(255,255,255,0.2); }
+        .mode-card.active .mode-icon svg { color: white; }
+        .mode-card h3 {
+            font-size: 1rem; font-weight: 700; margin-bottom: 4px;
+        }
+        .mode-card .mode-desc {
+            font-size: 0.78rem; line-height: 1.5; margin-top: 2px;
+        }
+        .mode-card:not(.active) .mode-desc { color: var(--text-muted); }
+        .mode-card.active .mode-desc { color: rgba(255,255,255,0.85); }
+        .mode-card .mode-sub {
+            font-size: 0.72rem; line-height: 1.4; margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(100,116,139,0.15);
+        }
+        .mode-card:not(.active) .mode-sub { color: var(--text-light); }
+        .mode-card.active .mode-sub { color: rgba(255,255,255,0.6); border-top-color: rgba(255,255,255,0.2); }
+        .mode-card .new-badge {
+            position: absolute;
+            top: 12px; right: 12px;
+            font-size: 0.6rem; font-weight: 800;
+            padding: 3px 8px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        }
+
+        
+        .input-panel { display: none; margin-top: 16px; animation: fadeSlideIn 0.3s ease; }
+        .input-panel.active { display: block; }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        
+        .file-drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 36px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: var(--bg-input);
+        }
+        .file-drop-zone:hover, .file-drop-zone.dragover {
+            border-color: var(--primary);
+            background: var(--primary-lighter);
+        }
+        .file-drop-zone.has-file {
+            border-style: solid;
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+        .file-drop-zone .drop-icon {
+            width: 48px; height: 48px;
+            margin: 0 auto 12px;
+            color: var(--text-light);
+            transition: color var(--transition);
+        }
+        .file-drop-zone:hover .drop-icon { color: var(--primary); }
+        .file-drop-zone.has-file .drop-icon { color: var(--success); }
+        .file-drop-zone .drop-text { font-size: 0.88rem; color: var(--text-muted); }
+        .file-drop-zone .drop-text strong { color: var(--primary); font-weight: 600; }
+
+        
+        .reactionlens-options {
+            display: flex; flex-direction: column; gap: 12px;
+            margin-top: 16px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-lighter) 0%, var(--bg-white) 100%);
+            border: 1.5px solid rgba(139, 92, 246, 0.2);
+            border-radius: var(--radius-lg);
+        }
+        .reactionlens-options h4 {
+            font-size: 0.85rem; font-weight: 700; color: var(--primary-dark);
+            margin-bottom: 14px;
+        }
+
+        
+        .rl-slider-row {
+            display: flex; align-items: center; gap: 14px;
+            padding: 10px 14px;
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+        }
+        .rl-slider-row label {
+            font-size: 0.82rem; font-weight: 500; color: var(--text-main);
+            white-space: nowrap; min-width: 80px;
+        }
+        .rl-slider-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .rl-slider-row .slider-value {
+            font-size: 0.85rem; font-weight: 700; color: var(--primary);
+            min-width: 30px; text-align: center;
+        }
+
+        .action-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .btn-extract {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+        .btn-extract:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--primary-glow);
+        }
+        .btn-extract:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-extract svg { width: 18px; height: 18px; }
+        .btn-clear {
+            padding: 14px 24px;
+            background: var(--bg-white);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 0.95rem; font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .btn-clear:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-light); }
+        .btn-clear svg { width: 16px; height: 16px; }
+
+        
+        .spinner {
+            display: inline-block; width: 18px; height: 18px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        
+        .status-msg {
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            margin-top: 16px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: fadeSlideIn 0.3s ease;
+        }
+        .status-msg.visible { display: flex; }
+        .status-msg svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .status-msg.error { background: var(--danger-light); color: #b91c1c; border: 1px solid #fecaca; }
+        .status-msg.success { background: var(--success-light); color: #047857; border: 1px solid #bbf7d0; }
+        .status-msg.info { background: var(--info-light); color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .status-msg.warning { background: var(--warning-light); color: #b45309; border: 1px solid #fde68a; }
+
+        
+        .results-card {
+            margin-top: 24px;
+            border: 2px solid var(--border-color);
+            transition: all 0.4s ease;
+        }
+        .results-card.has-data {
+            border-color: var(--success);
+            box-shadow: 0 0 0 1px var(--success), 0 8px 30px rgba(16, 185, 129, 0.15);
+        }
+        .results-card .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-bottom: none;
+            padding: 18px 24px;
+        }
+        .results-card.has-data .card-header {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+        }
+        .results-card .card-header h2 { color: white; }
+        .results-card .card-header h2 svg { color: rgba(255,255,255,0.85); }
+        .results-card .card-header .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .export-btn {
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid rgba(255,255,255,0.3);
+            border-radius: var(--radius);
+            font-size: 0.8rem; font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .export-btn:hover { background: white; color: var(--primary); border-color: white; }
+        .results-card.has-data .export-btn:hover { color: var(--success-dark); }
+        .export-btn svg { width: 14px; height: 14px; }
+
+        
+        .result-tabs {
+            display: flex; gap: 2px; padding: 8px 24px 0;
+            background: var(--bg-input);
+            border-bottom: 1px solid var(--border-color);
+            overflow-x: auto;
+        }
+        .result-tab {
+            padding: 10px 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 2px solid transparent;
+            transition: all var(--transition);
+            white-space: nowrap;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .result-tab:hover { color: var(--text-secondary); }
+        .result-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .result-tab .tab-count {
+            font-size: 0.68rem;
+            background: var(--bg-code);
+            padding: 1px 7px;
+            border-radius: var(--radius-full);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .result-tab.active .tab-count { background: var(--primary-light); color: var(--primary); }
+
+        
+        .tab-content { display: none; padding: 24px; animation: fadeSlideIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .empty-icon {
+            width: 64px; height: 64px;
+            margin: 0 auto 16px;
+            color: var(--text-light);
+            opacity: 0.5;
+        }
+        .empty-state p { font-size: 0.95rem; }
+
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .summary-card {
+            padding: 20px;
+            background: var(--bg-input);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+        }
+        .summary-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--primary-light); }
+        .summary-card .summary-num {
+            font-size: 2rem; font-weight: 800; letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--primary), var(--info));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .summary-card .summary-label {
+            font-size: 0.72rem; font-weight: 600; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px;
+        }
+
+        
+        .reaction-card {
+            padding: 18px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            margin-bottom: 14px;
+            transition: all var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+        .reaction-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+        .reaction-card .rxn-entry {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.68rem; font-weight: 700; color: var(--primary);
+            background: var(--primary-light);
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .reaction-card .rxn-scheme {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            background: var(--bg-code);
+            padding: 10px 14px;
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        .reaction-card .rxn-section { margin-bottom: 10px; }
+        .reaction-card .rxn-section-title {
+            font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+        }
+        .rxn-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .rxn-tag {
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem; font-weight: 500;
+        }
+        .rxn-tag.reactant { background: var(--info-light); color: #1d4ed8; }
+        .rxn-tag.product { background: var(--success-light); color: #047857; }
+        .rxn-tag.catalyst { background: #fef3c7; color: #b45309; }
+        .rxn-tag.ligand { background: var(--primary-light); color: var(--primary-dark); }
+        .rxn-tag.solvent { background: #e0f2fe; color: #0369a1; }
+        .rxn-tag.reagent { background: #fce7f3; color: #be185d; }
+
+        .rxn-conditions {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+        }
+        .rxn-cond-badge {
+            padding: 4px 10px;
+            background: var(--bg-code);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem; font-weight: 500;
+            color: var(--text-secondary);
+            display: flex; align-items: center; gap: 4px;
+        }
+        .rxn-cond-badge svg { width: 12px; height: 12px; }
+
+        .yield-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem; font-weight: 700;
+        }
+        .yield-badge.high { background: var(--success-light); color: #047857; }
+        .yield-badge.medium { background: var(--warning-light); color: #b45309; }
+        .yield-badge.low { background: var(--danger-light); color: #b91c1c; }
+
+        
+        .compound-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .compound-card {
+            padding: 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition);
+        }
+        .compound-card:hover { border-color: var(--primary-light); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+        .compound-card .compound-name {
+            font-size: 0.9rem; font-weight: 600; color: var(--text-main);
+            margin-bottom: 6px;
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .compound-card .compound-smiles {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.78rem; color: var(--primary-dark);
+            background: var(--primary-lighter);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            word-break: break-all;
+        }
+        .compound-card .compound-meta {
+            font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;
+        }
+        .role-badge {
+            font-size: 0.6rem; font-weight: 700; padding: 2px 8px;
+            border-radius: var(--radius-full);
+            text-transform: uppercase; letter-spacing: 0.3px;
+        }
+        .role-badge.reactant { background: var(--info-light); color: #1d4ed8; }
+        .role-badge.product { background: var(--success-light); color: #047857; }
+        .role-badge.catalyst { background: #fef3c7; color: #b45309; }
+        .role-badge.ligand { background: var(--primary-light); color: var(--primary-dark); }
+        .role-badge.solvent { background: #e0f2fe; color: #0369a1; }
+        .role-badge.reagent { background: #fce7f3; color: #be185d; }
+        .role-badge.byproduct { background: var(--danger-light); color: #b91c1c; }
+        .role-badge.substrate { background: #e0e7ff; color: #4338ca; }
+        .role-badge.additive { background: #ecfccb; color: #4d7c0f; }
+
+        
+        .conditions-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .conditions-table th {
+            background: var(--bg-input);
+            padding: 10px 16px;
+            font-size: 0.72rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-muted);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .conditions-table td {
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        .conditions-table tr:last-child td { border-bottom: none; }
+        .conditions-table tr:hover td { background: var(--primary-lighter); }
+
+        
+        .json-viewer {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            max-height: 500px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .json-viewer .json-key { color: #7dd3fc; }
+        .json-viewer .json-string { color: #86efac; }
+        .json-viewer .json-number { color: #fbbf24; }
+        .json-viewer .json-boolean { color: #c084fc; }
+        .json-viewer .json-null { color: #94a3b8; }
+
+        
+        .pdf-preview {
+            margin-top: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: none;
+        }
+        .pdf-preview.visible { display: block; animation: fadeSlideIn 0.3s ease; }
+        .pdf-preview-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 10px 16px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .pdf-preview-header span {
+            font-size: 0.82rem; font-weight: 600; color: white;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .pdf-preview-header span svg { width: 16px; height: 16px; }
+        .pdf-preview-toggle {
+            padding: 4px 12px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all var(--transition);
+        }
+        .pdf-preview-toggle:hover { background: rgba(255,255,255,0.35); }
+        .pdf-preview-body {
+            padding: 14px 16px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .pdf-preview-body pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: inherit;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        
+        @media (max-width: 768px) {
+            :root { --sidebar-width: 0px; }
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px; }
+            .mode-cards { grid-template-columns: 1fr; }
+            .provider-pills { gap: 6px; }
+            .provider-pill { padding: 8px 14px; font-size: 0.82rem; }
+            .action-bar { flex-direction: column; }
+            .btn-extract { min-width: auto; }
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .compound-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="theme-purple">
+
+    
+    <header>
+        <div class="header-inner">
+            <a href="../index.html" class="logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="32" cy="32" r="28" stroke="#8b5cf6" stroke-width="3" fill="none"/>
+                        <circle cx="32" cy="15" r="6" fill="#3b82f6"/>
+                        <circle cx="49" cy="32" r="6" fill="#10b981"/>
+                        <circle cx="32" cy="49" r="6" fill="#f59e0b"/>
+                        <circle cx="15" cy="32" r="6" fill="#ef4444"/>
+                        <circle cx="32" cy="32" r="7" fill="#8b5cf6"/>
+                        <path d="M32 21 L32 25 M41 32 L37 32 M32 43 L32 39 M23 32 L27 32" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M28 28 L25 25 M36 28 L39 25 M36 36 L39 39 M28 36 L25 39" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">GenAI Research</span>
+                    <span class="logo-subtitle">Innovate & Discover</span>
+                </div>
+            </a>
+            <nav>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../AI/">Artificial Intelligence</a></li>
+                    <li><a href="../TMC/">Transition Metal Catalysis</a></li>
+                    <li><a href="../reductive-coupling/">Reductive Coupling</a></li>
+                    <li><a href="../virus/">Virology</a></li>
+                    <li><a href="../technical-modules/" class="active-tm">Technical Modules</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    
+    <div class="app-layout">
+        
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    About This Tool
+                </div>
+                <p class="sidebar-text">AI-powered extraction of chemical reaction data from scientific literature. Supports text, PDF, and advanced multimodal extraction.</p>
+                <div class="sidebar-info-box">
+                    <h4>BYO API Key</h4>
+                    <p>Your API key is sent directly to the LLM provider and is not stored on our servers.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    How It Works
+                </div>
+                <div class="step-flow">
+                    <div class="step-flow-item">
+                        <div class="step-flow-number">1</div>
+                        <span class="step-flow-text">Select Provider &amp; Enter API Key</span>
+                    </div>
+                    <div class="step-flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div>
+                    <div class="step-flow-item">
+                        <div class="step-flow-number">2</div>
+                        <span class="step-flow-text">Choose Extraction Mode</span>
+                    </div>
+                    <div class="step-flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div>
+                    <div class="step-flow-item">
+                        <div class="step-flow-number">3</div>
+                        <span class="step-flow-text">AI Extracts Chemical Data</span>
+                    </div>
+                    <div class="step-flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div>
+                    <div class="step-flow-item">
+                        <div class="step-flow-number">4</div>
+                        <span class="step-flow-text">Review &amp; Export Results</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Extracted Data
+                </div>
+                <div class="data-list">
+                    <div class="data-list-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/></svg>
+                        <div class="data-list-content"><h4>Reactants &amp; Products</h4><p>Molecular structures</p></div>
+                    </div>
+                    <div class="data-list-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+                        <div class="data-list-content"><h4>Reaction Conditions</h4><p>Temp, time, solvents</p></div>
+                    </div>
+                    <div class="data-list-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg>
+                        <div class="data-list-content"><h4>Catalysts &amp; Ligands</h4><p>Metal systems</p></div>
+                    </div>
+                    <div class="data-list-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        <div class="data-list-content"><h4>Yields &amp; Selectivity</h4><p>Reaction outcomes</p></div>
+                    </div>
+                    <div class="data-list-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                        <div class="data-list-content"><h4>SMILES Notation</h4><p>Machine-readable</p></div>
+                    </div>
+                    <div class="data-list-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                        <div class="data-list-content"><h4>R-Group Tables</h4><p>Substituent data</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Pipeline Comparison
+                </div>
+                <div class="pipeline-compare">
+                    <div class="pipeline-card">
+                        <h4>
+                            ChemExtract AI
+                            <span class="pipeline-badge fast">Fast</span>
+                        </h4>
+                        <p>Text + Vision extraction. Good for most papers with fast turnaround.</p>
+                    </div>
+                    <div class="pipeline-card">
+                        <h4>
+                            ReactionLens
+                            <span class="pipeline-badge advanced">Advanced</span>
+                        </h4>
+                        <p>Text-driven: extracts text from paper, screens paragraphs for reactions and conditions, then outputs structured data.</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        
+        <main class="main-content">
+            
+            <div class="page-header">
+                <h1>
+                    <span class="header-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="11" cy="15" r="2"/><line x1="12.5" y1="16.5" x2="14" y2="18"/></svg>
+                    </span>
+                    Chemical Data Extraction
+                </h1>
+                <p>Extract structured chemical reaction data using AI-powered LLM analysis of text and PDFs</p>
+            </div>
+
+            
+            <div class="card section-gap">
+                <div class="card-body">
+                    <h2 style="font-size:0.92rem; font-weight:700; color:var(--text-secondary); margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        LLM Provider
+                    </h2>
+                    <div class="provider-pills" id="providerSelector">
+                        <button type="button" class="provider-pill active" data-provider="deepseek" onclick="selectProvider('deepseek')">
+                            <span class="vision-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                            DeepSeek
+                        </button>
+                        <button type="button" class="provider-pill" data-provider="openai" onclick="selectProvider('openai')">
+                            <span class="vision-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                            OpenAI
+                        </button>
+                        <button type="button" class="provider-pill" data-provider="gemini" onclick="selectProvider('gemini')">
+                            <span class="vision-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                            Gemini
+                        </button>
+                        <button type="button" class="provider-pill" data-provider="groq" onclick="selectProvider('groq')">Groq</button>
+                        <button type="button" class="provider-pill" data-provider="ollama" onclick="selectProvider('ollama')">Ollama</button>
+                        <button type="button" class="provider-pill" data-provider="anthropic" onclick="selectProvider('anthropic')">
+                            <span class="vision-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                            Anthropic
+                        </button>
+                    </div>
+
+                    
+                    <div class="api-key-card" id="apiKeySection">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                            API Key <span class="required">*</span>
+                        </label>
+                        <div class="api-key-row">
+                            <input type="password" id="apiKeyInput" placeholder="Enter your API key...">
+                            <button type="button" class="toggle-vis-btn" id="toggleVisibility" title="Toggle visibility">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                        <p class="api-key-hint" id="apiKeyHint">Get your DeepSeek API key at <a href="https://platform.deepseek.com/" target="_blank">platform.deepseek.com</a></p>
+                    </div>
+
+                    
+                    <div class="model-row">
+                        <label for="modelSelect">Model (optional — leave empty for default)</label>
+                        <select id="modelSelect">
+                            <option value="">Default Model</option>
+                            <optgroup label="DeepSeek" data-provider="deepseek">
+                                <option value="deepseek-chat">DeepSeek Chat</option>
+                                <option value="deepseek-reasoner">DeepSeek Reasoner</option>
+                            </optgroup>
+                            <optgroup label="OpenAI" data-provider="openai">
+                                <option value="gpt-4o">GPT-4o</option>
+                                <option value="gpt-4o-mini">GPT-4o Mini</option>
+                                <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                            </optgroup>
+                            <optgroup label="Gemini" data-provider="gemini">
+                                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+                                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
+                            </optgroup>
+                            <optgroup label="Groq" data-provider="groq">
+                                <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+                                <option value="llama-3.1-8b-instant">Llama 3.1 8B</option>
+                            </optgroup>
+                            <optgroup label="Ollama" data-provider="ollama">
+                                <option value="llama3">Llama 3</option>
+                                <option value="mistral">Mistral</option>
+                            </optgroup>
+                            <optgroup label="Anthropic" data-provider="anthropic">
+                                <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet</option>
+                                <option value="claude-3-haiku-20240307">Claude 3 Haiku</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card section-gap">
+                <div class="card-body">
+                    <h2 style="font-size:0.92rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                        Extraction Mode
+                    </h2>
+                    <div class="mode-cards" id="modeSelector">
+                        <div class="mode-card active" data-mode="chemextract" role="button" tabindex="0" onclick="selectMode('chemextract')" onkeydown="if(event.key==='Enter')selectMode('chemextract')">
+                            <div class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+                            <h3>ChemExtract</h3>
+                            <p class="mode-desc">Fast text + vision extraction pipeline</p>
+                            <p class="mode-sub">Extracts reactions, compounds, conditions from PDF text and images. Outputs SMILES reaction schemes (e.g. CC(=O)O.CCO>>CC(=O)OCC). Best for quick extraction from well-structured papers.</p>
+                        </div>
+                        <div class="mode-card" data-mode="reactionlens" role="button" tabindex="0" onclick="selectMode('reactionlens')" onkeydown="if(event.key==='Enter')selectMode('reactionlens')">
+                            <span class="new-badge">New</span>
+                            <div class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+                            <h3>ReactionLens</h3>
+                            <p class="mode-desc">Text-driven paragraph screening</p>
+                            <p class="mode-sub">Extracts text from the paper, segments into paragraphs, then screens each one for chemical reactions (conditions, reagents, yields, etc.). Outputs the same ChemExtract-compatible format with reactions, compounds, SMILES, R-group tables, and conditions.</p>
+                        </div>
+                    </div>
+
+                    
+                    <div class="input-panel active" id="pdfInputPanel">
+                        <div class="file-drop-zone" id="dropZone">
+                            <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <p class="drop-text">Drag &amp; drop PDF here or <strong>click to browse</strong></p>
+                            <input type="file" id="fileInput" accept=".pdf" style="display:none;">
+                        </div>
+                        
+                        <div class="pdf-preview" id="pdfPreview">
+                            <div class="pdf-preview-header">
+                                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> <span id="pdfPreviewTitle">PDF Preview</span></span>
+                                <button type="button" class="pdf-preview-toggle" id="togglePdfPreview">Collapse</button>
+                            </div>
+                            <div class="pdf-preview-body" id="pdfPreviewBody">
+                                <pre id="pdfPreviewText"></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="input-panel" id="reactionlensPanel">
+                        <div class="reactionlens-options">
+                            <h4>ReactionLens Options</h4>
+                            <div class="rl-slider-row">
+                                <label>Min Paragraph Length</label>
+                                <input type="range" id="rlMinParaLength" min="40" max="300" value="80" step="10">
+                                <span class="slider-value" id="rlMinParaLengthValue">80</span>
+                            </div>
+                            <div class="rl-slider-row" style="margin-top:10px;">
+                                <label>Max Pages</label>
+                                <input type="range" id="rlMaxPages" min="1" max="50" value="15">
+                                <span class="slider-value" id="rlMaxPagesValue">15</span>
+                            </div>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin-top:12px; padding:0 4px;">
+                                ReactionLens extracts text from the paper, splits it into paragraphs, then screens each paragraph for chemical reactions (conditions, reagents, yields, etc.). Paragraphs shorter than the minimum length are skipped to avoid headers and page numbers.
+                            </p>
+                        </div>
+                    </div>
+
+                    
+                    <div class="action-bar">
+                        <button type="button" class="btn-extract" id="extractBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                            Extract Data
+                        </button>
+                        <button type="button" class="btn-clear" id="clearBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            Clear
+                        </button>
+                    </div>
+
+                    
+                    <div class="status-msg" id="statusMessage"></div>
+                </div>
+            </div>
+
+            
+            <div class="card results-card" id="resultsCard">
+                <div class="card-header">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        Extraction Results
+                    </h2>
+                    <div class="header-actions" id="exportActions" style="display:none;">
+                        <button type="button" class="export-btn" id="exportJsonBtn" title="Export JSON">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            JSON
+                        </button>
+                        <button type="button" class="export-btn" id="exportSchemesBtn" title="Export SMILES Schemes">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                            Schemes
+                        </button>
+                        <button type="button" class="export-btn" id="copyClipboardBtn" title="Copy to Clipboard">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            Copy
+                        </button>
+                        <button type="button" class="export-btn" id="downloadTxtBtn" title="Download as .txt">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            .txt
+                        </button>
+                    </div>
+                </div>
+                <div class="result-tabs" id="resultTabs">
+                    <button type="button" class="result-tab active" data-tab="overview">Overview</button>
+                    <button type="button" class="result-tab" data-tab="reactions">Reactions <span class="tab-count" id="rxnCount">0</span></button>
+                    <button type="button" class="result-tab" data-tab="compounds">Compounds <span class="tab-count" id="cmpCount">0</span></button>
+                    <button type="button" class="result-tab" data-tab="conditions">Conditions</button>
+                    <button type="button" class="result-tab" data-tab="rawjson">Raw JSON</button>
+                </div>
+                <div class="tab-content active" id="tab-overview">
+                    <div class="empty-state">
+                        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <p>Select a mode, enter your API key, and click Extract to begin</p>
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-reactions"></div>
+                <div class="tab-content" id="tab-compounds"></div>
+                <div class="tab-content" id="tab-conditions"></div>
+                <div class="tab-content" id="tab-rawjson"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    
+    
+    
+    var API_BASE_URL = window.location.origin;
+    
+    var PROVIDER_INFO = {
+        deepseek: { name: 'DeepSeek', keyUrl: 'https://platform.deepseek.com/', needsKey: true },
+        openai:   { name: 'OpenAI',   keyUrl: 'https://platform.openai.com/api-keys', needsKey: true },
+        gemini:   { name: 'Gemini',   keyUrl: 'https://aistudio.google.com/app/apikey', needsKey: false },
+        groq:     { name: 'Groq',     keyUrl: 'https://console.groq.com/keys', needsKey: true },
+        ollama:   { name: 'Ollama',   keyUrl: null, needsKey: false },
+        anthropic:{ name: 'Anthropic', keyUrl: 'https://console.anthropic.com/settings/keys', needsKey: true }
+    };
+
+    var VISION_PROVIDERS = ['deepseek', 'openai', 'gemini', 'anthropic'];
+
+    
+    
+    
+    var selectedProvider = 'deepseek';
+    var selectedModel = '';
+    var extractionMode = 'chemextract';
+    var extractedData = null;
+    var pdfText = '';
+    var uploadedPdfFile = null;
+
+    
+    
+    
+    function selectProvider(provider) {
+        
+        if (window._selectProviderLock) return;
+        window._selectProviderLock = true;
+        setTimeout(function() { window._selectProviderLock = false; }, 50);
+
+        selectedProvider = provider;
+        var ps = document.getElementById('providerSelector');
+        if (!ps) return;
+        var pills = ps.querySelectorAll('.provider-pill');
+        for (var i = 0; i < pills.length; i++) {
+            var p = pills[i];
+            p.classList.remove('active');
+            p.style.background = '';
+            p.style.borderColor = '';
+            p.style.color = '';
+            p.style.boxShadow = '';
+        }
+        var pill = ps.querySelector('[data-provider="' + provider + '"]');
+        if (pill) {
+            pill.classList.add('active');
+            
+            pill.style.background = '#8b5cf6';
+            pill.style.borderColor = '#8b5cf6';
+            pill.style.color = 'white';
+            pill.style.boxShadow = '0 4px 14px rgba(139, 92, 246, 0.25)';
+        }
+        updateApiKeySectionGlobal();
+        updateVisionOptionsGlobal();
+    }
+
+    function selectMode(mode) {
+        
+        if (window._selectModeLock) return;
+        window._selectModeLock = true;
+        setTimeout(function() { window._selectModeLock = false; }, 50);
+
+        extractionMode = mode;
+        var ms = document.getElementById('modeSelector');
+        if (!ms) return;
+        var cards = ms.querySelectorAll('.mode-card');
+        for (var i = 0; i < cards.length; i++) {
+            var c = cards[i];
+            c.classList.remove('active');
+            c.style.borderColor = '';
+            c.style.background = '';
+            c.style.boxShadow = '';
+        }
+        var card = ms.querySelector('[data-mode="' + mode + '"]');
+        if (card) {
+            card.classList.add('active');
+            
+            card.style.borderColor = '#8b5cf6';
+            card.style.background = 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)';
+            card.style.boxShadow = '0 6px 24px rgba(139, 92, 246, 0.25)';
+        }
+        updateInputPanelsGlobal();
+    }
+
+    
+    window.selectProvider = selectProvider;
+    window.selectMode = selectMode;
+
+    function updateApiKeySectionGlobal() {
+        var aks = document.getElementById('apiKeySection');
+        var akh = document.getElementById('apiKeyHint');
+        var info = PROVIDER_INFO[selectedProvider];
+        if (!aks || !akh || !info) return;
+        if (info.needsKey) {
+            aks.style.display = 'block';
+            akh.innerHTML = 'Get your ' + info.name + ' API key at <a href="' + info.keyUrl + '" target="_blank">' + info.keyUrl + '</a>';
+        } else {
+            aks.style.display = 'none';
+        }
+    }
+
+    function updateVisionOptionsGlobal() {
+        var ms = document.getElementById('modelSelect');
+        if (!ms) return;
+        ms.querySelectorAll('optgroup').forEach(function(og) {
+            if (og.dataset.provider === selectedProvider) {
+                og.style.display = '';
+                og.removeAttribute('disabled');
+                og.querySelectorAll('option').forEach(function(opt) { opt.disabled = false; });
+            } else {
+                og.style.display = 'none';
+                og.setAttribute('disabled', '');
+                og.querySelectorAll('option').forEach(function(opt) { opt.disabled = true; });
+            }
+        });
+        selectedModel = '';
+        ms.value = '';
+    }
+
+    function updateInputPanelsGlobal() {
+        var pip = document.getElementById('pdfInputPanel');
+        var rlp = document.getElementById('reactionlensPanel');
+        if (pip) pip.classList.add('active');
+        if (rlp) {
+            if (extractionMode === 'reactionlens') {
+                rlp.classList.add('active');
+            } else {
+                rlp.classList.remove('active');
+            }
+        }
+    }
+
+    
+    
+    
+    document.addEventListener('DOMContentLoaded', function() {
+    const $ = id => document.getElementById(id);
+    const modelSelect = $('modelSelect');
+    const apiKeyInput = $('apiKeyInput');
+    const toggleVisibility = $('toggleVisibility');
+    const pdfInputPanel = $('pdfInputPanel');
+    const reactionlensPanel = $('reactionlensPanel');
+    const dropZone = $('dropZone');
+    const fileInput = $('fileInput');
+    const extractBtn = $('extractBtn');
+    const clearBtn = $('clearBtn');
+    const statusMessage = $('statusMessage');
+    const pdfPreview = $('pdfPreview');
+    const pdfPreviewTitle = $('pdfPreviewTitle');
+    const pdfPreviewText = $('pdfPreviewText');
+    const pdfPreviewBody = $('pdfPreviewBody');
+    const togglePdfPreview = $('togglePdfPreview');
+    const resultsCard = $('resultsCard');
+    const exportActions = $('exportActions');
+    const resultTabs = $('resultTabs');
+    const rlMaxPages = $('rlMaxPages');
+    const rlMaxPagesValue = $('rlMaxPagesValue');
+    const rlMinParaLength = $('rlMinParaLength');
+    const rlMinParaLengthValue = $('rlMinParaLengthValue');
+    let pdfPreviewExpanded = true;
+
+    
+    selectProvider('deepseek');
+    selectMode('chemextract');
+
+    
+    
+    
+    toggleVisibility.addEventListener('click', () => {
+        apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+    });
+
+    
+    
+    
+    modelSelect.addEventListener('change', () => { selectedModel = modelSelect.value; });
+
+    
+    
+    
+    rlMaxPages.addEventListener('input', () => {
+        rlMaxPagesValue.textContent = rlMaxPages.value;
+    });
+    if (rlMinParaLength) {
+        rlMinParaLength.addEventListener('input', () => {
+            rlMinParaLengthValue.textContent = rlMinParaLength.value;
+        });
+    }
+
+    
+    
+    
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file && file.name.endsWith('.pdf')) handleFileUpload(file);
+        else showStatus('Please upload a PDF file.', 'error');
+    });
+    fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFileUpload(e.target.files[0]); });
+
+    async function handleFileUpload(file) {
+        uploadedPdfFile = file;
+        showStatus('Processing PDF...', 'info');
+        dropZone.classList.add('has-file');
+        dropZone.querySelector('.drop-text').innerHTML = `<strong>${file.name}</strong>`;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/extract/pdf`, { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                pdfText = data.text;
+                pdfPreviewTitle.textContent = `${file.name} (${data.metadata?.pages || '?'} pages, ${data.text_length || data.text.length} chars)`;
+                pdfPreviewText.textContent = data.text.substring(0, 5000) + (data.text.length > 5000 ? '\n\n… (truncated)' : '');
+                pdfPreview.classList.add('visible');
+                pdfPreviewBody.style.display = 'block';
+                pdfPreviewExpanded = true;
+                togglePdfPreview.textContent = 'Collapse';
+                showStatus(`PDF processed: ${data.metadata?.pages || '?'} pages extracted.`, 'success');
+            } else {
+                showStatus(data.error || 'Failed to process PDF.', 'error');
+                pdfPreview.classList.remove('visible');
+            }
+        } catch (err) {
+            showStatus('Error uploading PDF: ' + err.message, 'error');
+            pdfPreview.classList.remove('visible');
+        }
+    }
+
+    
+    togglePdfPreview.addEventListener('click', () => {
+        pdfPreviewExpanded = !pdfPreviewExpanded;
+        pdfPreviewBody.style.display = pdfPreviewExpanded ? 'block' : 'none';
+        togglePdfPreview.textContent = pdfPreviewExpanded ? 'Collapse' : 'Expand';
+    });
+
+    
+    
+    
+    resultTabs.addEventListener('click', e => {
+        const tab = e.target.closest('.result-tab');
+        if (!tab) return;
+        resultTabs.querySelectorAll('.result-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+        $('tab-' + tab.dataset.tab).classList.add('active');
+    });
+
+    
+    
+    
+    function showStatus(msg, type = 'info') {
+        const icons = {
+            error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+            success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+            info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+            warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        };
+        statusMessage.innerHTML = `${icons[type] || icons.info}<span>${msg}</span>`;
+        statusMessage.className = `status-msg visible ${type}`;
+    }
+
+    
+    
+    
+    extractBtn.addEventListener('click', async () => {
+        const apiKey = apiKeyInput.value.trim();
+        const info = PROVIDER_INFO[selectedProvider];
+
+        
+        if (info.needsKey && !apiKey) { showStatus('Please enter your API key.', 'error'); return; }
+        if (!uploadedPdfFile) { showStatus('Please upload a PDF file.', 'error'); return; }
+
+        if (extractionMode === 'reactionlens') {
+            
+            if (info.needsKey && !apiKey) { showStatus('Please enter your API key.', 'error'); extractBtn.disabled = false; extractBtn.innerHTML = origBtnHTML; return; }
+        } else {
+            
+            if (!VISION_PROVIDERS.includes(selectedProvider)) {
+                showStatus('ChemExtract requires a vision-capable provider (DeepSeek, OpenAI, Gemini, or Anthropic). ReactionLens works with any provider.', 'error');
+                extractBtn.disabled = false; extractBtn.innerHTML = origBtnHTML;
+                return;
+            }
+        }
+
+        var origBtnHTML = extractBtn.innerHTML;
+        extractBtn.disabled = true;
+        extractBtn.innerHTML = '<span class="spinner"></span> Extracting...';
+
+        try {
+            let data;
+            if (extractionMode === 'reactionlens') {
+                showStatus('Running ReactionLens text extraction...', 'info');
+                data = await extractWithReactionLens(uploadedPdfFile, apiKey);
+            } else {
+                showStatus('Running ChemExtract AI...', 'info');
+                data = await extractWithChemExtract(uploadedPdfFile, apiKey);
+            }
+
+            if (data.success) {
+                extractedData = data.data;
+                displayResults(data.data);
+                showStatus(data.warning || `Extraction complete using ${info.name}!`, 'success');
+            } else {
+                showStatus(data.error || 'Extraction failed.', 'error');
+            }
+        } catch (err) {
+            showStatus('Error during extraction: ' + err.message, 'error');
+        } finally {
+            extractBtn.disabled = false;
+            extractBtn.innerHTML = origBtnHTML;
+        }
+    });
+
+    
+    
+    
+    async function extractWithChemExtract(pdfFile, apiKey) {
+        const formData = new FormData();
+        formData.append('file', pdfFile);
+        formData.append('provider', selectedProvider);
+        formData.append('api_key', apiKey);
+        if (selectedModel) formData.append('model', selectedModel);
+        formData.append('max_pages', '50');
+        formData.append('extract_images', 'true');
+        formData.append('extract_text', 'true');
+        const res = await fetch(`${API_BASE_URL}/api/extract/pdf/chemextract`, { method: 'POST', body: formData });
+        return res.json();
+    }
+
+    async function extractWithReactionLens(pdfFile, apiKey) {
+        var maxPages = $('rlMaxPages').value;
+        var minParaLength = $('rlMinParaLength') ? $('rlMinParaLength').value : '80';
+
+        var formData = new FormData();
+        formData.append('file', pdfFile);
+        formData.append('provider', selectedProvider);
+        formData.append('api_key', apiKey);
+        if (selectedModel) formData.append('model', selectedModel);
+        formData.append('max_pages', maxPages);
+        formData.append('min_paragraph_length', minParaLength);
+
+        var res = await fetch(API_BASE_URL + '/api/extract/pdf/reactionlens', { method: 'POST', body: formData });
+        return res.json();
+    }
+
+    
+    
+    
+    async function fetchSchemes() {
+        if (!extractedData) return null;
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/extract/format/schemes`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reactions: extractedData.reactions || [], compounds: extractedData.compounds || [] })
+            });
+            return await res.json();
+        } catch (e) {
+            return null;
+        }
+    }
+
+    
+    
+    
+    function isValidSmiles(s) {
+        if (!s || typeof s !== 'string') return false;
+        
+        
+        const trimmed = s.trim();
+        if (trimmed.length < 2) return false;
+        
+        if (/\s/.test(trimmed)) return false;
+        
+        if (/\b[A-Z][a-z]?\b/.test(trimmed) && !/[\[\(]/.test(trimmed) && /[A-Za-z]{2,}/.test(trimmed)) {
+            
+            const hasSmilesChars = /[C=NOSPFIBrcnosp#@\+\-\[\]\(\)\\\/]/.test(trimmed);
+            const hasPlaceholder = /\b[A-Z][a-z]?\b/.test(trimmed) && !/Cl|Br|Si|Se|As|Te|Ge|Sn|Pb|Bi|Na|Li|K|Ca|Mg|Al|Zn|Fe|Cu|Ni|Co|Mn|Cr|Mo|W|V|Ti|Ru|Rh|Pd|Ag|Cd|Hg|Au|Pt|Ba|Sr|Cs|Rb/.test(trimmed);
+            if (hasPlaceholder && !/\[.*\]/.test(trimmed)) return false;
+        }
+        
+        if (/^[A-Za-z][a-z]?(CH|C[=])/.test(trimmed) && /[^a-zA-Z][AR][^a-z]/.test(trimmed)) return false;
+        return true;
+    }
+
+    function getSmiles(obj) {
+        if (!obj || typeof obj !== 'object') return '';
+        return obj.smiles || obj.SMILES || obj.Smiles || obj.smile || obj.SMILE || '';
+    }
+    function getRole(obj) {
+        if (!obj || typeof obj !== 'object') return '';
+        return obj.role || obj.type || obj.classification || obj.category || '';
+    }
+    function roleBadge(role) {
+        if (!role) return '';
+        return `<span class="role-badge ${role.toLowerCase()}">${role}</span>`;
+    }
+    function yieldBadge(yieldStr) {
+        const num = parseFloat(yieldStr);
+        if (isNaN(num)) return `<span class="yield-badge medium">${yieldStr}</span>`;
+        const cls = num > 80 ? 'high' : num >= 50 ? 'medium' : 'low';
+        return `<span class="yield-badge ${cls}">${yieldStr}${yieldStr.includes('%') ? '' : '%'}</span>`;
+    }
+
+    
+    
+    
+    function displayResults(data) {
+        console.log('displayResults:', data);
+        resultsCard.classList.add('has-data');
+        exportActions.style.display = 'flex';
+
+        
+        const isChemExtract = !!(data.reactions || data.compounds || data.tables || data.figures);
+
+        
+        let reactions = [], compounds = [], conditions = [];
+
+        if (isChemExtract) {
+            reactions = data.reactions || [];
+            compounds = data.compounds || [];
+            if (reactions.length > 0) {
+                reactions.forEach(r => { if (r.conditions) conditions.push({ reaction: r, conditions: r.conditions }); });
+            }
+        } else {
+            
+            if (data.reactants) data.reactants.forEach(r => compounds.push(typeof r === 'object' ? { ...r, role: r.role || 'reactant' } : { name: r, role: 'reactant' }));
+            if (data.products) data.products.forEach(p => compounds.push(typeof p === 'object' ? { ...p, role: p.role || 'product' } : { name: p, role: 'product' }));
+            if (data.catalysts) data.catalysts.forEach(c => compounds.push(typeof c === 'object' ? { ...c, role: c.role || 'catalyst' } : { name: c, role: 'catalyst' }));
+            if (data.ligands) data.ligands.forEach(l => compounds.push(typeof l === 'object' ? { ...l, role: l.role || 'ligand' } : { name: l, role: 'ligand' }));
+            if (data.solvents) data.solvents.forEach(s => compounds.push(typeof s === 'object' ? { ...s, role: s.role || 'solvent' } : { name: s, role: 'solvent' }));
+            if (data.yields && data.yields.length > 0) {
+                data.yields.forEach((y, i) => {
+                    reactions.push({
+                        reactants: data.reactants ? data.reactants.slice(0, Math.ceil(data.reactants.length/2)) : [],
+                        products: data.products || [],
+                        yield: typeof y === 'object' ? y.value || JSON.stringify(y) : y,
+                        conditions: data.conditions || {},
+                        reaction_type: data.reactionType || ''
+                    });
+                });
+            } else {
+                reactions.push({
+                    reactants: data.reactants || [],
+                    products: data.products || [],
+                    catalyst: data.catalysts?.join(', '),
+                    conditions: data.conditions || {},
+                    yield: data.yields?.[0],
+                    reaction_type: data.reactionType || '',
+                    selectivity: data.selectivity
+                });
+            }
+        }
+
+        
+        $('rxnCount').textContent = reactions.length;
+        $('cmpCount').textContent = compounds.length;
+
+        
+        let overviewHtml = '<div class="summary-grid">';
+        overviewHtml += `<div class="summary-card"><div class="summary-num">${reactions.length}</div><div class="summary-label">Reactions</div></div>`;
+        overviewHtml += `<div class="summary-card"><div class="summary-num">${compounds.length}</div><div class="summary-label">Compounds</div></div>`;
+        overviewHtml += `<div class="summary-card"><div class="summary-num">${data.tables?.length || 0}</div><div class="summary-label">Tables</div></div>`;
+        overviewHtml += `<div class="summary-card"><div class="summary-num">${conditions.length || Object.keys(data.conditions || {}).length || 0}</div><div class="summary-label">Conditions</div></div>`;
+        overviewHtml += '</div>';
+
+        
+        if (reactions.length > 0) {
+            overviewHtml += '<h3 style="font-size:0.9rem;font-weight:700;color:var(--text-main);margin-bottom:12px;">Quick Glance</h3>';
+            reactions.slice(0, 5).forEach((r, i) => {
+                const rNames = (r.reactants || []).map(x => typeof x === 'object' ? (x.name || x.compound || '?') : x).join(', ');
+                const pNames = (r.products || []).map(x => typeof x === 'object' ? (x.name || x.compound || '?') : x).join(', ');
+                overviewHtml += `<div style="padding:10px 14px;background:var(--bg-input);border-radius:var(--radius);margin-bottom:8px;font-size:0.85rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">`;
+                overviewHtml += `<span style="color:var(--info);font-weight:600;">${rNames || '?'}</span>`;
+                overviewHtml += `<span style="color:var(--text-muted);">→</span>`;
+                overviewHtml += `<span style="color:var(--success);font-weight:600;">${pNames || '?'}</span>`;
+                if (r.yield) overviewHtml += yieldBadge(r.yield);
+                overviewHtml += '</div>';
+            });
+            if (reactions.length > 5) overviewHtml += `<p style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">+ ${reactions.length - 5} more reactions — see Reactions tab</p>`;
+        }
+        if (data.summary && typeof data.summary === 'object') {
+            overviewHtml += '<div style="margin-top:16px;padding:14px;background:var(--bg-input);border-radius:var(--radius);font-size:0.85rem;color:var(--text-secondary);"><strong>Summary:</strong> ' + JSON.stringify(data.summary) + '</div>';
+        }
+        $('tab-overview').innerHTML = overviewHtml;
+
+        
+        let rxnHtml = '';
+        if (reactions.length === 0) {
+            rxnHtml = '<div class="empty-state"><p>No reactions found.</p></div>';
+        } else {
+            reactions.forEach((r, i) => {
+                rxnHtml += '<div class="reaction-card">';
+                rxnHtml += `<div class="rxn-entry">Reaction ${i + 1}</div>`;
+
+                
+                const rSmilesList = (r.reactants || []).map(x => getSmiles(x)).filter(s => s && isValidSmiles(s));
+                const pSmilesList = (r.products || []).map(x => getSmiles(x)).filter(s => s && isValidSmiles(s));
+                const rSmiles = rSmilesList.join('.');
+                const pSmiles = pSmilesList.join('.');
+                if (rSmiles && pSmiles) {
+                    rxnHtml += `<div class="rxn-scheme">${rSmiles} &gt;&gt; ${pSmiles}</div>`;
+                }
+
+                
+                if (r.reactants && r.reactants.length > 0) {
+                    rxnHtml += '<div class="rxn-section"><div class="rxn-section-title">Reactants</div><div class="rxn-tags">';
+                    r.reactants.forEach(x => {
+                        const name = typeof x === 'object' ? (x.name || x.compound || x.formula || JSON.stringify(x)) : x;
+                        rxnHtml += `<span class="rxn-tag reactant">${name}</span>`;
+                    });
+                    rxnHtml += '</div></div>';
+                }
+
+                
+                if (r.products && r.products.length > 0) {
+                    rxnHtml += '<div class="rxn-section"><div class="rxn-section-title">Products</div><div class="rxn-tags">';
+                    r.products.forEach(x => {
+                        const name = typeof x === 'object' ? (x.name || x.compound || x.formula || JSON.stringify(x)) : x;
+                        rxnHtml += `<span class="rxn-tag product">${name}</span>`;
+                    });
+                    rxnHtml += '</div></div>';
+                }
+
+                
+                if (r.catalyst) rxnHtml += `<div class="rxn-section"><div class="rxn-section-title">Catalyst</div><div class="rxn-tags"><span class="rxn-tag catalyst">${r.catalyst}</span></div></div>`;
+
+                
+                const conds = r.conditions;
+                if (conds && (typeof conds === 'object' ? Object.keys(conds).length > 0 : conds)) {
+                    rxnHtml += '<div class="rxn-section"><div class="rxn-section-title">Conditions</div><div class="rxn-conditions">';
+                    if (typeof conds === 'object') {
+                        Object.entries(conds).forEach(([k, v]) => {
+                            rxnHtml += `<span class="rxn-cond-badge">${k}: ${v}</span>`;
+                        });
+                    } else {
+                        rxnHtml += `<span class="rxn-cond-badge">${conds}</span>`;
+                    }
+                    rxnHtml += '</div></div>';
+                }
+
+                
+                if (r.yield) {
+                    rxnHtml += `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;"><span style="font-size:0.78rem;font-weight:600;color:var(--text-muted);">YIELD</span> ${yieldBadge(r.yield)}</div>`;
+                }
+
+                
+                if (r.description) {
+                    rxnHtml += `<p style="margin-top:10px;font-size:0.82rem;color:var(--text-secondary);line-height:1.5;">${r.description}</p>`;
+                }
+
+                rxnHtml += '</div>';
+            });
+        }
+        $('tab-reactions').innerHTML = rxnHtml;
+
+        
+        let cmpHtml = '';
+        if (compounds.length === 0) {
+            cmpHtml = '<div class="empty-state"><p>No compounds found.</p></div>';
+        } else {
+            cmpHtml = '<div class="compound-grid">';
+            compounds.forEach(c => {
+                let name, smiles, formula, mw, role;
+                if (typeof c === 'object' && c !== null) {
+                    name = c.name || c.compound || c.formula || 'Unknown';
+                    smiles = getSmiles(c);
+                    formula = c.formula || '';
+                    mw = c.mw || c.molecular_weight || '';
+                    role = getRole(c);
+                } else {
+                    name = String(c);
+                }
+                cmpHtml += '<div class="compound-card">';
+                cmpHtml += `<div class="compound-name">${name} ${roleBadge(role)}</div>`;
+                if (smiles) cmpHtml += `<div class="compound-smiles">${smiles}</div>`;
+                if (formula && formula !== name) cmpHtml += `<div class="compound-meta">Formula: ${formula}</div>`;
+                if (mw) cmpHtml += `<div class="compound-meta">MW: ${mw}</div>`;
+                cmpHtml += '</div>';
+            });
+            cmpHtml += '</div>';
+        }
+        $('tab-compounds').innerHTML = cmpHtml;
+
+        
+        let condHtml = '';
+        if (reactions.length === 0 && (!data.conditions || Object.keys(data.conditions).length === 0)) {
+            condHtml = '<div class="empty-state"><p>No condition data found.</p></div>';
+        } else {
+            condHtml = '<table class="conditions-table"><thead><tr><th>#</th><th>Temperature</th><th>Time</th><th>Solvent</th><th>Catalyst</th><th>Yield</th><th>Other</th></tr></thead><tbody>';
+            const allConds = reactions.map((r, i) => ({
+                idx: i + 1,
+                conditions: r.conditions || (typeof data.conditions === 'object' ? data.conditions : {}),
+                yield: r.yield,
+                catalyst: r.catalyst
+            }));
+            if (allConds.length === 0 && data.conditions && typeof data.conditions === 'object') {
+                allConds.push({ idx: 1, conditions: data.conditions });
+            }
+            allConds.forEach(c => {
+                const conds = c.conditions || {};
+                const temp = conds.temperature || conds.temp || conds.T || '—';
+                const time = conds.time || conds.duration || conds.t || '—';
+                const solvent = conds.solvent || conds.solvents || '—';
+                const catalyst = c.catalyst || conds.catalyst || conds.catalysts || '—';
+                const yld = c.yield || conds.yield || '—';
+                const other = [];
+                Object.entries(conds).forEach(([k, v]) => {
+                    if (!['temperature', 'temp', 'T', 'time', 'duration', 't', 'solvent', 'solvents', 'catalyst', 'catalysts', 'yield'].includes(k)) {
+                        other.push(`${k}: ${v}`);
+                    }
+                });
+                condHtml += `<tr><td>${c.idx}</td><td>${temp}</td><td>${time}</td><td>${solvent}</td><td>${catalyst}</td><td>${typeof yld === 'object' ? JSON.stringify(yld) : yld}</td><td>${other.join(', ') || '—'}</td></tr>`;
+            });
+            condHtml += '</tbody></table>';
+        }
+        $('tab-conditions').innerHTML = condHtml;
+
+        
+        $('tab-rawjson').innerHTML = `<div class="json-viewer">${syntaxHighlightJSON(data)}</div>`;
+
+        
+        resultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    
+    
+    
+    function syntaxHighlightJSON(obj) {
+        const json = JSON.stringify(obj, null, 2);
+        return json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+            .replace(/: "([^"]*)"/g, ': <span class="json-string">"$1"</span>')
+            .replace(/: (\d+\.?\d*)/g, ': <span class="json-number">$1</span>')
+            .replace(/: (true|false)/g, ': <span class="json-boolean">$1</span>')
+            .replace(/: (null)/g, ': <span class="json-null">$1</span>');
+    }
+
+    
+    
+    
+    $('exportJsonBtn').addEventListener('click', () => {
+        if (!extractedData) return;
+        const blob = new Blob([JSON.stringify(extractedData, null, 2)], { type: 'application/json' });
+        downloadBlob(blob, 'extraction-results.json');
+    });
+
+    $('exportSchemesBtn').addEventListener('click', async () => {
+        if (!extractedData) return;
+        const schemes = await fetchSchemes();
+        if (schemes && schemes.success) {
+            const blob = new Blob([JSON.stringify(schemes.data || schemes, null, 2)], { type: 'application/json' });
+            downloadBlob(blob, 'reaction-schemes.json');
+        } else {
+            
+            let smiData = '';
+            const rxns = extractedData.reactions || [];
+            rxns.forEach((r, i) => {
+                const rSmiles = (r.reactants || []).map(x => getSmiles(x) || (typeof x === 'object' ? (x.name || '?') : x)).join('.');
+                const pSmiles = (r.products || []).map(x => getSmiles(x) || (typeof x === 'object' ? (x.name || '?') : x)).join('.');
+                smiData += `Reaction ${i + 1}: ${rSmiles}>>${pSmiles}\n`;
+                if (r.yield) smiData += `  Yield: ${r.yield}\n`;
+                if (r.conditions) smiData += `  Conditions: ${JSON.stringify(r.conditions)}\n\n`;
+            });
+            const blob = new Blob([smiData || JSON.stringify(extractedData, null, 2)], { type: 'text/plain' });
+            downloadBlob(blob, 'reaction-schemes.txt');
+        }
+    });
+
+    $('copyClipboardBtn').addEventListener('click', () => {
+        if (!extractedData) return;
+        navigator.clipboard.writeText(JSON.stringify(extractedData, null, 2)).then(() => {
+            showStatus('Copied to clipboard!', 'success');
+        }).catch(() => {
+            showStatus('Failed to copy.', 'error');
+        });
+    });
+
+    $('downloadTxtBtn').addEventListener('click', () => {
+        if (!extractedData) return;
+        const blob = new Blob([JSON.stringify(extractedData, null, 2)], { type: 'text/plain' });
+        downloadBlob(blob, 'extraction-results.txt');
+    });
+
+    function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showStatus(`Downloaded ${filename}`, 'success');
+    }
+
+    
+    
+    
+    clearBtn.addEventListener('click', () => {
+        pdfText = '';
+        extractedData = null;
+        uploadedPdfFile = null;
+        pdfPreview.classList.remove('visible');
+        pdfPreviewText.textContent = '';
+        dropZone.classList.remove('has-file');
+        dropZone.querySelector('.drop-text').innerHTML = 'Drag &amp; drop PDF here or <strong>click to browse</strong>';
+        fileInput.value = '';
+        resultsCard.classList.remove('has-data');
+        exportActions.style.display = 'none';
+        $('rxnCount').textContent = '0';
+        $('cmpCount').textContent = '0';
+        ['overview', 'reactions', 'compounds', 'conditions', 'rawjson'].forEach(t => {
+            if (t === 'overview') {
+                $('tab-overview').innerHTML = '<div class="empty-state"><svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>Select a mode, enter your API key, and click Extract to begin</p></div>';
+            } else {
+                $('tab-' + t).innerHTML = '';
+            }
+        });
+        resultTabs.querySelectorAll('.result-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+        document.querySelectorAll('.tab-content').forEach((tc, i) => tc.classList.toggle('active', i === 0));
+        statusMessage.className = 'status-msg';
+    });
+    }); 
+    </script>
+</body>
+</html>
